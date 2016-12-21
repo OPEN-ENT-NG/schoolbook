@@ -1,0 +1,12 @@
+{
+	"main" : "fr.wseduc.schoolbook.SchoolBook",
+	"port" : 8106,
+	"app-name" : "Schoolbook",
+	"app-address" : "/schoolbook",
+	"app-icon" : "Schoolbook-large",
+	"app-displayName" : "Schoolbook",
+	"mode": "dev",
+	"sql": true,
+	"entcore.port" : 8090,
+	"auto-redeploy": false
+}

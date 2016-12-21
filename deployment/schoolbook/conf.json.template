@@ -1,0 +1,19 @@
+    {
+      "name": "fr.wseduc~schoolbook~0.1-SNAPSHOT",
+      "config": {
+        "main" : "fr.wseduc.schoolbook.SchoolBook",
+        "port" : 8106,
+        "app-name" : "Schoolbook",
+    	"app-address" : "/schoolbook",
+    	"app-icon" : "Schoolbook-large",
+        "host": "${host}",
+        "ssl" : $ssl,
+        "auto-redeploy": false,
+        "userbook-host": "${host}",
+        "integration-mode" : "HTTP",
+        "app-registry.port" : 8012,
+        "mode" : "${mode}",
+        "sql": true,
+        "entcore.port" : 8009
+      }
+    }
