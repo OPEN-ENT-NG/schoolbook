@@ -5,6 +5,8 @@ import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.http.Binding;
 import org.entcore.common.http.filter.ResourcesProvider;
 import org.entcore.common.sql.Sql;
+import org.entcore.common.sql.SqlConf;
+import org.entcore.common.sql.SqlConfs;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
@@ -23,7 +25,8 @@ public class WordOwnerFilter implements ResourcesProvider {
     }
 
     @Override
-    public void authorize(HttpServerRequest request, Binding binding, UserInfos user, Handler<Boolean> handler) {
+    public void authorize(final HttpServerRequest request, Binding binding, UserInfos user, final Handler<Boolean> handler) {
+        final SqlConf conf = SqlConfs.getConf(binding.getServiceMethod().substring(0, binding.getServiceMethod().indexOf('|')));
 
         final List<String> wordIds = request.params().getAll("id");
         if(wordIds == null || wordIds.isEmpty()){
@@ -31,15 +34,10 @@ public class WordOwnerFilter implements ResourcesProvider {
             return;
         }
 
-        JsonArray values = new JsonArray()
-                .add(user.getUserId());
-        for(String id : wordIds)
-            values.add(id);
-
-        String query =
-                "SELECT count(distinct uw) AS number FROM schoolbook.word uw " +
-                "WHERE uw.owner = ? AND uw.id IN " + Sql.listPrepared(wordIds.toArray());
-
+        final String query =
+                "SELECT count(w.id) AS number FROM " + conf.getSchema() + conf.getTable() + " AS w "+
+                "WHERE w.id IN " + Sql.listPrepared(wordIds.toArray()) + " AND w.owner = ?";
+        final JsonArray values = new JsonArray(wordIds).addString(user.getUserId());
         request.pause();
 
         sql.prepared(query, values, SqlResult.validUniqueResultHandler(new Handler<Either<String, JsonObject>>() {

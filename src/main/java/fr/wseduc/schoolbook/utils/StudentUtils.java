@@ -18,6 +18,13 @@ public final class StudentUtils {
 
 	}
 
+	public static void findRelative(final EventBus eb, final String userId, final JsonArray studentIds, Handler<JsonArray> handler) {
+		final String customReturn =
+				"MATCH (m:User)<-[:RELATED]-(visibles) WHERE visibles.id IN {studentIds} RETURN distinct m.id as id";
+		final JsonObject params = new JsonObject().putArray("studentIds", studentIds);
+		findVisibleUsers(eb, userId, false, customReturn, params, handler);
+	}
+
 	public static void findRelativeOfStudent(final EventBus eb, final String userId, final JsonArray studentIds, Handler<JsonArray> handler) {
 		final String customReturn =
 				"MATCH (m:User)<-[:RELATED]-(visibles) WHERE visibles.id IN {studentIds} RETURN distinct visibles.id as id, visibles.displayName as username, COLLECT(distinct {id: m.id, username: m.displayName}) as relatives";
@@ -29,7 +36,7 @@ public final class StudentUtils {
 		final String customReturn =
 				"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
 						"WHERE s.id IN {groupIds} " +
-						"RETURN DISTINCT visibles.id as _id, visibles.displayName as name ";
+						"RETURN DISTINCT visibles.id as id, visibles.displayName as name ";
 		final JsonObject params = new JsonObject().putString("profileName", profile).putArray("groupIds", groupIds);
 		findVisibleUsers(eb, userId, true, customReturn, params, handler);
 	}
