@@ -1,5 +1,6 @@
 import { notify, idiom as lang, template, routes, model, ng } from 'entcore/entcore';
 import { schoolBook, Word } from './model';
+import { $ } from "entcore/libs/jquery/jquery";
 import { moment } from 'entcore/libs/moment/moment';
 import { _ } from 'entcore/libs/underscore/underscore';
 
@@ -12,8 +13,6 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.word = {};
 		$scope.step;
 
-		console.log($scope.words);
-		console.log(schoolBook.words);
 		route({
 			defaultView: function () {
 				template.open('main', 'word-list');
@@ -48,6 +47,10 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.cancelNewWord = function(){
 			template.open('main', 'word-list');
 		}
+
+		$scope.extractText = function(content){
+        	return $("<span>"+content+"</span>").text();
+    	};
 
 	}
 ]);

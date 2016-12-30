@@ -25,6 +25,16 @@
 	"word.share.title": "Partager avec ...",
 	"word.resume.title": "Récapitulatif de votre mot",
 
+	"word.add.groups": "Groupes ajoutés",
+	"word.add.users": "Utilisateurs ajoutés",
+	"word.add.ack": "Ajouter l'accusé de lecture",
+	"word.add.reply": "Autoriser les responsables à répondre au mot",
+	"word.add.category": "Choisir un thème pour ce mot",
+
+	"send": "Envoyer",
+	"yes": "Oui",
+	"no": "Non",
+
 	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataires. Ces élèves auront un droit de lecture sur le mot"
 
 

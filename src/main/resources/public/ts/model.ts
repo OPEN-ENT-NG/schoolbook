@@ -72,9 +72,7 @@ export class SchoolBook extends Model{
     }
     sync(){
         http().get("/schoolbook/list").done((data) => {
-            console.log("data "+data);
             this.words = data;
-            console.log("words "+this.words);
         })
     }
 }
