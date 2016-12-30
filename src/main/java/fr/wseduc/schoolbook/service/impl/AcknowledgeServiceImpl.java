@@ -28,7 +28,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService{
                        final Handler<Either<String, JsonObject>> result) {
 
         String query =
-                "INSERT INTO " + schema + "response (parent_id, word_id, student_id) VALUES (?,?,?)";
+                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) VALUES (?,?,?)";
         JsonArray values = new JsonArray()
                 .add(user.getUserId())
                 .add(wordId)

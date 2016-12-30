@@ -9,5 +9,23 @@
 	"schoolbook.contrib":"Contribution",
 	"schoolbook.read":"Lecture",
 
-	"schoolbook.createWord": "Créer un mot"
+	"schoolbook.createWord": "Créer un mot",
+
+	"word.title.placeholder": "Titre du mot",
+
+	"word.content": "Contenu du mot",
+	"word.recipient": "Destinataires",
+	"word.parameter": "Paramètres",
+	"word.share": "Partage",
+	"word.resume": "envoi",
+
+	"word.content.title": "Rédiger un nouveau mot",
+	"word.recipient.title": "Ajouter des destinataires",
+	"word.parameter.title": "Définir les paramètres du mot",
+	"word.share.title": "Partager avec ...",
+	"word.resume.title": "Récapitulatif de votre mot",
+
+	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataires. Ces élèves auront un droit de lecture sur le mot"
+
+
 }

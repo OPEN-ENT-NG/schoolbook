@@ -1,0 +1,102 @@
+<app-title class="row">
+    <h1>
+        <i class="schoolbook"></i><i18n ng-click="">schoolbook.title</i18n>
+    </h1>
+</app-title>
+
+<div class="row" ng-controller="SchoolBookController">
+
+    <form>
+        <article class="row">
+            <section class="vertical three cell">
+                <nav class="vertical">
+                    <ul>
+                        <li >
+                            <a ng-class="{selected: step===1}"><i18n>word.content</i18n></a>
+                        </li>
+                        <li>
+                            <a ng-class="{selected: step===2}"><i18n>word.recipient</i18n></a>
+                        </li>
+                        <li>
+                            <a ng-class="{selected: step===3}"><i18n>word.parameter</i18n></a>
+                        </li>
+                        <li>
+                            <a ng-class="{selected: false}"><i18n>word.share</i18n></a>
+                        </li>
+                        <li>
+                            <a ng-class="{selected: step===4}"><i18n>word.resume</i18n></a>
+                        </li>
+                    </ul>
+                </nav>
+            </section>
+            <section class=" nine cell">
+                <div ng-if="step == 1">
+
+                    <h1><i18n>word.content.title</i18n></h1>
+                    <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" required class="twelve cell" />
+                    <editor ng-model="word.text"></editor>
+
+                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="!word.title || !word.text">
+                        <i18n>next</i18n>
+                    </button>
+                </div>
+                <div ng-if="step == 2">
+                    <h1><i18n>word.recipient.title</i18n></h1>
+                    <p class="info tuto">
+                        <i18n>tuto.recipient</i18n>
+                    </p>
+                    <input type="text" ng-model="word.userList" i18n-placeholder="word.title.placeholder" required class="twelve cell" />
+                    <div class=" ">
+                        <div class = "six cell ">
+                            <h3 class="centered">Groupes ajoutés</h3>
+                        </div>
+                        <div class = "six cell ">
+                            <h3 class="centered">Utilisateurs ajoutés</h3>
+                        </div>
+                    </div>
+                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="!word.userList">
+                        <i18n>next</i18n>
+                    </button>
+                    <button type="button" class="right-magnet" ng-click="previousStep()" >
+                        <i18n>previous</i18n>
+                    </button>
+                </div>
+                <div ng-if="step == 3">
+                    <h1><i18n>word.recipient.title</i18n></h1>
+                    <p class="info tuto">
+                        <i18n>tuto.recipient</i18n>
+                    </p>
+                    <h2 class="text">Ajouter l'accusé de lecture</h2>
+                    <input type="radio" ng-model="word.acknowledgment" ng-value=true ><i18n>yes</i18n><br>
+                    <input type="radio" ng-model="word.acknowledgment" ng-value=false checked><i18n>no</i18n><br>
+
+                    <h2 class="text">Ajouter l'accusé de lecture</h2>
+                    <input type="radio" ng-model="word.reply" ng-value=true ><i18n>yes</i18n><br>
+                    <input type="radio" ng-model="word.reply" ng-value=false checked><i18n>no</i18n><br>
+
+                    <h2 class="text">Choisir un thème pour ce mot</h2>
+                    <input ng-model="word.category" checked><i18n></i18n><br>
+                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="!word.acknowledgment || !word.reply || !word.category">
+                        <i18n>next</i18n>
+                    </button>
+                    <button type="button" class="right-magnet" ng-click="previousStep()" >
+                        <i18n>previous</i18n>
+                    </button>
+                </div>
+                <div ng-if="step == 4">
+                    <h1><i18n>word.resume.title</i18n></h1>
+                    <p class="info tuto">
+                        <i18n>tuto.recipient</i18n>
+                    </p>
+                    <button type="button" class="right-magnet" ng-click="saveNewWord(word)" >
+                        <i18n>send</i18n></button>
+                    <button type="button" class="right-magnet" ng-click="previousStep()" >
+                        <i18n>previous</i18n></button>
+                </div>
+                <button type="button" class="right-magnet" ng-click="cancelNewWord()">
+                    <i18n>cancel</i18n> </button>
+            </section>
+        </article>
+    </form>
+
+</div>

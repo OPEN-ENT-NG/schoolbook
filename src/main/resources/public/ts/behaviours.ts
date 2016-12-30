@@ -12,5 +12,7 @@ Behaviours.register('schoolbook', {
 	dependencies: {},
 	resource: function(resource){},
 	resourceRights: function(){},
-	loadResources: function(callback){}
+	loadResources: function(callback){
+		callback([]);
+	}
 });

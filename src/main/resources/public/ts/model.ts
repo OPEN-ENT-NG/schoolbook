@@ -1,29 +1,60 @@
 import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore/entcore';
 import { _ } from 'entcore/libs/underscore/underscore';
 
+export class User extends Model{
+    id: string;
+    displayName: string;
+
+     constructor(data: any){
+        super(data);
+    }
+}
 export class Response extends Model {
     id: number;
     wordId: number;
-    parentId: string;
-    studentId: string;
+    parent: User;
+    student: User;
+
+     constructor(data: any){
+        super(data);
+    }
 }
 
 
 export class Acknowledgment extends Model {
     id: number;
     wordId: number;
-    parentId: string;
-    studentId: string;
+    parent: User;
+    student: User;
+
+    constructor(data: any){
+        super(data);
+    }
+
 }
 
 export class Word extends Model {
-    id: number;
+    constructor(data: any){
+        super(data);
+    }
+
+    save(){
+        http().postJson('/schoolbook/word', this).done();
+    };
+
+
+
+}
+
+export class Complet extends Model {
+    word: Word;
     responses: Collection<Response>;
     acknowledgments: Collection<Acknowledgment>;
 
     constructor(data: any){
         super(data);
 
+        this.word = new Word(data.word);
         this.collection(Response);
         this.responses.load(data.responses);
 
@@ -34,19 +65,21 @@ export class Word extends Model {
 
 
 
-
 export class SchoolBook extends Model{
-    
+    words: Collection<Word>;
     constructor(){
         super();
     }
-    
     sync(){
-        //
+        http().get("/schoolbook/list").done((data) => {
+            console.log("data "+data);
+            this.words = data;
+            console.log("words "+this.words);
+        })
     }
 }
 
-export let schoolBook = new SchoolBook();
+export let schoolBook: SchoolBook = new SchoolBook();
 
 model.build = function () {
     schoolBook.sync();
