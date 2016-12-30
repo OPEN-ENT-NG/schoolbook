@@ -20,9 +20,16 @@ import fr.wseduc.rs.ApiDoc;
 import fr.wseduc.rs.Delete;
 import fr.wseduc.rs.Get;
 import fr.wseduc.rs.Post;
+import fr.wseduc.rs.Put;
 import fr.wseduc.schoolbook.SchoolBook;
+import fr.wseduc.schoolbook.filters.ReplyFilter;
 import fr.wseduc.schoolbook.filters.WordOwnerFilter;
+import fr.wseduc.schoolbook.filters.AcknowledgeOwnerFilter;
+import fr.wseduc.schoolbook.service.AcknowledgeService;
+import fr.wseduc.schoolbook.service.ResponseService;
 import fr.wseduc.schoolbook.service.WordService;
+import fr.wseduc.schoolbook.service.impl.AcknowledgeServiceImpl;
+import fr.wseduc.schoolbook.service.impl.ResponseServiceImpl;
 import fr.wseduc.schoolbook.service.impl.WordServiceImpl;
 import fr.wseduc.schoolbook.utils.StudentUtils;
 import fr.wseduc.security.ActionType;
@@ -46,6 +53,7 @@ import org.vertx.java.platform.Container;
 
 import java.util.*;
 
+import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
 import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 import static org.entcore.common.user.UserUtils.getUserInfos;
 
@@ -54,6 +62,8 @@ public class SchoolBookController extends ControllerHelper {
 	private EventStore eventStore;
 	private enum PagesEvent { ACCESS }
 	private final WordService wordService;
+	private final ResponseService responseService;
+	private final AcknowledgeService acknowledgeService;
 
 	@Override
 	public void init(Vertx vertx, Container container, RouteMatcher rm,
@@ -64,6 +74,8 @@ public class SchoolBookController extends ControllerHelper {
 
 	public SchoolBookController() {
 		this.wordService = new WordServiceImpl();
+		this.responseService = new ResponseServiceImpl();
+		this.acknowledgeService = new AcknowledgeServiceImpl();
 	}
 
 	@Get("")
@@ -231,6 +243,66 @@ public class SchoolBookController extends ControllerHelper {
 				}else{
 					unauthorized(request);
 				}
+			}
+		});
+	}
+
+	@Post("reply/:id")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(ReplyFilter.class)
+	public void replyWord(final HttpServerRequest request){
+		final String wordId = request.params().get("id");
+		if(wordId == null || wordId.trim().isEmpty()){
+			badRequest(request);
+			return;
+		}
+		getUserInfos(this.eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(final UserInfos user) {
+				if(user != null){
+					bodyToJson(request, new Handler<JsonObject>() {
+						@Override
+						public void handle(JsonObject content) {
+							if(!content.containsField("text") || !content.containsField("studentId")){
+								badRequest(request);
+								return;
+							}
+							final String comment = content.getString("text");
+							final String studentId = content.getString("studenId");
+							if(comment == null || studentId == null || comment.trim().isEmpty() || studentId.trim().isEmpty()) {
+								badRequest(request);
+								return;
+							}
+							responseService.create(wordId, user, studentId, comment, defaultResponseHandler(request));
+						}
+					});
+				}else{
+					unauthorized(request);
+				}
+			}
+		});
+	}
+
+	@Put("/acknowledge/:wordId/:studentId")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(AcknowledgeOwnerFilter.class)
+	public void acknowledgeWord(final HttpServerRequest request){
+		final String wordId = request.params().get("wordId");
+		final String stundentId = request.params().get("studentId");
+
+		if( wordId == null || stundentId == null || wordId.trim().isEmpty() || stundentId.trim().isEmpty()){
+			badRequest(request);
+			return;
+		}
+		getUserInfos(this.eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(UserInfos user) {
+				if(user != null){
+					acknowledgeService.create(wordId, user, stundentId, defaultResponseHandler(request));
+				}else{
+					unauthorized(request);
+				}
+
 			}
 		});
 	}
