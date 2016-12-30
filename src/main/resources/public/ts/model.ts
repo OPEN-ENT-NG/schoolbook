@@ -1,5 +1,6 @@
 import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore/entcore';
 import { _ } from 'entcore/libs/underscore/underscore';
+import { $ } from "entcore/libs/jquery/jquery";
 
 export class User extends Model{
     id: string;
@@ -73,6 +74,9 @@ export class SchoolBook extends Model{
     sync(){
         http().get("/schoolbook/list").done((data) => {
             this.words = data;
+            this.words.forEach(function(word){
+                word.text = $("<span>"+word.text+"</span>").text();
+            })
         })
     }
 }

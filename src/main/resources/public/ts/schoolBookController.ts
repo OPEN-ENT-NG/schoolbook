@@ -8,7 +8,6 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 	'$scope', 'route', 'model',
 	function ($scope, route, model) {
 
-
 		$scope.words = schoolBook.words;
 		$scope.word = {};
 		$scope.step;
@@ -51,6 +50,14 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.extractText = function(content){
         	return $("<span>"+content+"</span>").text();
     	};
+
+    	$scope.formatDate = function(date){
+			return moment(date).format('LLLL');
+		};
+
+		$scope.hasCreationRight = function(date){
+			return model.me.profiles[0] === "Teacher";
+		};
 
 	}
 ]);
