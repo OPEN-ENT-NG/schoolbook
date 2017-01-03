@@ -81,3 +81,70 @@ BEGIN
 END;
 $$
 LANGUAGE plpgsql;
+
+CREATE TABLE schoolbook.groups
+(
+  id character varying(36) NOT NULL,
+  name character varying(255),
+  CONSTRAINT groups_pkey PRIMARY KEY (id)
+);
+
+CREATE TABLE schoolbook.members
+(
+  id character varying(36) NOT NULL,
+  user_id character varying(36),
+  group_id character varying(36),
+  CONSTRAINT members_pkey PRIMARY KEY (id),
+  CONSTRAINT group_fk FOREIGN KEY (group_id)
+      REFERENCES schoolbook.groups (id) MATCH SIMPLE
+      ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT user_fk FOREIGN KEY (user_id)
+      REFERENCES schoolbook.users (id) MATCH SIMPLE
+      ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE TABLE schoolbook.word_shares
+(
+  member_id character varying(36) NOT NULL,
+  resource_id bigint NOT NULL,
+  action character varying(255) NOT NULL,
+  CONSTRAINT word_share PRIMARY KEY (member_id, resource_id, action),
+  CONSTRAINT word_fk FOREIGN KEY (resource_id)
+      REFERENCES schoolbook.word (id) MATCH SIMPLE
+      ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT member_fk FOREIGN KEY (member_id)
+      REFERENCES schoolbook.members (id) MATCH SIMPLE
+      ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE OR REPLACE FUNCTION schoolbook.insert_groups_members() RETURNS trigger AS $$
+     BEGIN
+     IF (TG_OP = 'INSERT') THEN
+              INSERT INTO schoolbook.members (id, group_id) VALUES (NEW.id, NEW.id);
+              RETURN NEW;
+      END IF;
+      RETURN NULL;
+    END;
+$$ LANGUAGE plpgsql VOLATILE;
+
+CREATE OR REPLACE FUNCTION schoolbook.insert_users_members() RETURNS trigger AS $$
+     BEGIN
+     IF (TG_OP = 'INSERT') THEN
+              INSERT INTO schoolbook.members (id, user_id) VALUES (NEW.id, NEW.id);
+              RETURN NEW;
+      END IF;
+      RETURN NULL;
+    END;
+$$ LANGUAGE plpgsql VOLATILE;
+
+CREATE TRIGGER groups_trigger
+  AFTER INSERT
+  ON schoolbook.groups
+  FOR EACH ROW
+  EXECUTE PROCEDURE schoolbook.insert_groups_members();
+
+CREATE TRIGGER users_trigger
+  AFTER INSERT
+  ON schoolbook.users
+  FOR EACH ROW
+  EXECUTE PROCEDURE schoolbook.insert_users_members();
