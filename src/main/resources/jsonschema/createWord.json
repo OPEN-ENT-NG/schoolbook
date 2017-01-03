@@ -49,5 +49,12 @@
       }
     }
 
-  }
+  },
+  "required": [
+    "title",
+    "text",
+    "acknowledgment",
+    "reply",
+    "category"
+  ]
 }
