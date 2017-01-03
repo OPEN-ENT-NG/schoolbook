@@ -45,16 +45,38 @@
                     <p class="info tuto">
                         <i18n>tuto.recipient</i18n>
                     </p>
-                    <input type="text" ng-model="word.userList" i18n-placeholder="" required class="twelve cell" />
-                    <div class=" ">
-                        <div class = "six cell ">
-                            <h3 class="centered"><i18n>word.add.groups</i18n></h3>
+                    <autocomplete
+                            options="visibleGroupUser.groupOrUsers.all"
+                            ng-change="selectGroupOrUserItem(selectedItem)"
+                            ng-model="selectedItem">
+                    </autocomplete>
+                    <div class="row">
+                        <div class="six cell">
+                            <h4><i18n>word.add.groups</i18n></h4>
+                            <div class="row" data-ng-repeat="group in selectedGroups">
+                                <div class="one cell">&nbsp;</div>
+                                <div class="one cell" data-ng-click="removeGroupOrUserItem(group)"><i class="close"></i></div>
+                                <div class="one cell">&nbsp;</div>
+                                <div class="nine cell">[[group.name]]</div>
+                            </div>
+                            <div class="row" data-ng-if="selectedGroups.length === 0">
+                                <i18n>word.add.groups.empty</i18n>
+                            </div>
                         </div>
-                        <div class = "six cell ">
-                            <h3 class="centered"><i18n>word.add.groups</i18n></h3>
+                        <div class="six cell">
+                            <h4><i18n>word.add.users</i18n></h4>
+                            <div class="row" data-ng-repeat="user in selectedUsers">
+                                <div class="one cell">&nbsp;</div>
+                                <div class="one cell" data-ng-click="removeGroupOrUserItem(user)"><i class="close"></i></div>
+                                <div class="one cell">&nbsp;</div>
+                                <div class="nine cell">[[user.name]]</div>
+                            </div>
+                            <div class="row" data-ng-if="selectedUsers.length === 0">
+                                <i18n>word.add.users.empty</i18n>
+                            </div>
                         </div>
                     </div>
-                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="!word.userList">
+                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="selectedGroups.length === 0 && selectedUsers.length === 0">
                         <i18n>next</i18n>
                     </button>
                     <button type="button" class="right-magnet" ng-click="previousStep()" >
