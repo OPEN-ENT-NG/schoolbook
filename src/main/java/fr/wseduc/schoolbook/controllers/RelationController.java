@@ -1,7 +1,6 @@
 package fr.wseduc.schoolbook.controllers;
 
 import fr.wseduc.rs.Post;
-import fr.wseduc.rs.Put;
 import fr.wseduc.schoolbook.filters.AcknowledgeOwnerFilter;
 import fr.wseduc.schoolbook.filters.ReplyFilter;
 import fr.wseduc.schoolbook.service.AcknowledgeService;
@@ -46,12 +45,8 @@ public class RelationController extends BaseController {
 					bodyToJson(request, new Handler<JsonObject>() {
 						@Override
 						public void handle(JsonObject content) {
-							if(!content.containsField("text") || !content.containsField("studentId")){
-								badRequest(request);
-								return;
-							}
 							final String comment = content.getString("text");
-							final String studentId = content.getString("studenId");
+							final String studentId = content.getString("studentId");
 							if(comment == null || studentId == null || comment.trim().isEmpty() || studentId.trim().isEmpty()) {
 								badRequest(request);
 								return;
@@ -66,22 +61,23 @@ public class RelationController extends BaseController {
 		});
 	}
 
-	@Put("/relation/acknowledge/:wordId/:studentId")
+	@Post("/relation/acknowledge/:wordId/:studentId")
 	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	@ResourceFilter(AcknowledgeOwnerFilter.class)
 	public void acknowledgeWord(final HttpServerRequest request){
 		final String wordId = request.params().get("wordId");
-		final String stundentId = request.params().get("studentId");
+		final String studentId = request.params().get("studentId");
 
-		if( wordId == null || stundentId == null || wordId.trim().isEmpty() || stundentId.trim().isEmpty()){
+		if (wordId == null || studentId == null || wordId.trim().isEmpty() || studentId.trim().isEmpty()) {
 			badRequest(request);
 			return;
 		}
+
 		getUserInfos(this.eb, request, new Handler<UserInfos>() {
 			@Override
 			public void handle(UserInfos user) {
 				if(user != null){
-					acknowledgeService.create(wordId, user, stundentId, defaultResponseHandler(request));
+					acknowledgeService.create(wordId, user, studentId, defaultResponseHandler(request));
 				}else{
 					unauthorized(request);
 				}

@@ -6,6 +6,7 @@ import fr.wseduc.schoolbook.service.AcknowledgeService;
 import fr.wseduc.webutils.Either;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
+import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.json.JsonArray;
@@ -25,16 +26,21 @@ public class AcknowledgeServiceImpl implements AcknowledgeService{
     }
     @Override
     public void create(final String wordId, final UserInfos user, final String studentId,
-                       final Handler<Either<String, JsonObject>> result) {
+                       final Handler<Either<String, JsonObject>> handler) {
+        final SqlStatementsBuilder builder = new SqlStatementsBuilder();
+        final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
+        builder.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
 
         String query =
-                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) VALUES (?,?,?)";
+                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) VALUES (?,?,?) returning id";
         JsonArray values = new JsonArray()
                 .add(user.getUserId())
-                .add(wordId)
+                .add(Sql.parseId(wordId))
                 .add(studentId);
 
-        sql.prepared(query, values, SqlResult.validUniqueResultHandler(result));
+        builder.prepared(query, values);
+
+        sql.transaction(builder.build(), SqlResult.validUniqueResultHandler(1, handler));
 
     }
 }

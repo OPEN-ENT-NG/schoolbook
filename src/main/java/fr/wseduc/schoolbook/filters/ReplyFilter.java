@@ -1,13 +1,14 @@
 package fr.wseduc.schoolbook.filters;
 
 
-import fr.wseduc.webutils.Either;
+import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.webutils.http.Binding;
 import org.entcore.common.http.filter.ResourcesProvider;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
+import org.vertx.java.core.eventbus.Message;
 import org.vertx.java.core.http.HttpServerRequest;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
@@ -17,9 +18,11 @@ import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
 public class ReplyFilter implements ResourcesProvider{
 
     private Sql sql;
+    private String schema;
 
     public ReplyFilter() {
         this.sql = Sql.getInstance();
+        this.schema = SchoolBook.SCHEMA  + ".";
     }
 
     @Override
@@ -38,8 +41,8 @@ public class ReplyFilter implements ResourcesProvider{
                     handler.handle(false);
                     return;
                 }
-                final String studentId = content.getString("studenId");
-                if( studentId == null || studentId.trim().isEmpty()) {
+                final String studentId = content.getString("studentId");
+                if( studentId == null || studentId.trim().isEmpty() || user == null || user.getChildrenIds() == null) {
                     handler.handle(false);
                     return;
                 }
@@ -50,38 +53,30 @@ public class ReplyFilter implements ResourcesProvider{
                 }
 
                 final String query =
-                        "SELECT count(*) AS number FROM schoolbook.word_user_recipient AS ur, schoolbook.word AS w" +
-                        "WHERE w.id = ? AND w.reply = ? AND ur.user_id = ? AND ur.word_id = ? AND NOT EXISTS (" +
-                        "SELECT * FROM schoolbook.response AS r WHERE r.parent_id = ? AND r.student_id = ? AND r.word_id = ?" +
+                        "SELECT count(w.id) FROM " + schema + "word AS w INNER JOIN " + schema + "word_user_recipient AS wur ON (w.id=wur.word_id) " +
+                        "WHERE w.id = ? AND wur.user_id = ? AND NOT EXISTS (" +
+                        " SELECT 1 FROM " + schema + "response AS r WHERE r.parent_id = ? AND r.student_id = ? AND r.word_id = ?" +
                         ")";
 
                 final JsonArray values = new JsonArray()
-                        .add(wordId)
-                        .add(true)
-                        .add(user.getUserId())
-                        .add(wordId)
+                        .add(Sql.parseId(wordId))
+                        .add(studentId)
                         .add(user.getUserId())
                         .add(studentId)
-                        .add(wordId);
+                        .add(Sql.parseId(wordId));
 
                 request.pause();
 
-                sql.prepared(query, values, SqlResult.validUniqueResultHandler(new Handler<Either<String, JsonObject>>() {
-                    @Override
-                    public void handle(Either<String, JsonObject> event) {
-                        request.resume();
-                        if (event.isLeft()) {
-                            handler.handle(false);
-                            return;
-                        }
-                        int count = event.right().getValue().getInteger("number", 0);
-                        handler.handle(count == 1);
-                    }
-                }));
+                sql.prepared(query, values,
+                        new Handler<Message<JsonObject>>() {
+                            @Override
+                            public void handle(Message<JsonObject> sqlResult) {
+                                request.resume();
+                                Long count = SqlResult.countResult(sqlResult);
+                                handler.handle(count != null && count == 1);
+                            }
+                        });
             }
         });
-
-
-
     }
 }

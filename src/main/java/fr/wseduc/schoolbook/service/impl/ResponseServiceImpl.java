@@ -5,6 +5,7 @@ import fr.wseduc.schoolbook.service.ResponseService;
 import fr.wseduc.webutils.Either;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
+import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.json.JsonArray;
@@ -24,17 +25,61 @@ public class ResponseServiceImpl implements ResponseService{
 
     @Override
     public void create(final String wordId, final UserInfos user, final String studentId, final String text,
-                       final Handler<Either<String, JsonObject>> result) {
-        String query =
-                "INSERT INTO " + schema + "response (parent_id, word_id, student_id, comment) VALUES (?,?,?,?)";
+                       final Handler<Either<String, JsonObject>> handler) {
 
-        JsonArray values = new JsonArray()
-                .add(user.getUserId())
-                .add(wordId)
-                .add(studentId)
-                .add(text);
+        final SqlStatementsBuilder builder = new SqlStatementsBuilder();
+        final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
+        builder.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
 
-        sql.prepared(query, values, SqlResult.validUniqueResultHandler(result));
+        final Object wId = Sql.parseId(wordId);
+
+        final String query =
+                "INSERT INTO " + schema + "response (parent_id, word_id, student_id, comment) VALUES (?,?,?,?) returning id as response_id";
+
+        final JsonArray values = new JsonArray().add(user.getUserId()).add(wId).add(studentId).add(text);
+
+        builder.prepared(query, values);
+
+        //ack if not exist
+        final String queryAck =
+                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) SELECT ?,?,? WHERE NOT EXISTS " +
+                        "(SELECT 1 FROM " + schema + "acknowledgment WHERE parent_id = ? AND word_id = ? AND student_id = ?) returning id as acknowledgment_id";
+        final JsonArray ackValues = new JsonArray().add(user.getUserId()).add(wId).add(studentId)
+                .add(user.getUserId()).add(wId).add(studentId);
+
+        builder.prepared(queryAck, ackValues);
+
+        sql.transaction(builder.build(), SqlResult.validResultsHandler(new Handler<Either<String, JsonArray>>() {
+            @Override
+            public void handle(Either<String, JsonArray> event) {
+                if (event.isRight()) {
+                    final JsonArray ja = event.right().getValue();
+                    if (ja != null && ja.size() == 3) {
+                        final JsonObject joResult = new JsonObject();
+                        for (Object o : ja) {
+                            if (!(o instanceof JsonArray)) continue;
+                            final JsonArray ra = (JsonArray) o;
+                            if (ra.size() > 0) {
+                                if (!(ra.get(0) instanceof JsonObject)) continue;
+                                final JsonObject ro = ra.get(0);
+                                if (ro.containsField("response_id")) {
+                                    joResult.putNumber("response_id", ro.getNumber("response_id"));
+                                } else if (ro.containsField("acknowledgment_id")) {
+                                    joResult.putNumber("acknowledgment_id", ro.getNumber("acknowledgment_id"));
+                                }
+                            }
+                        }
+
+                        handler.handle(new Either.Right<String, JsonObject>(joResult));
+                        return;
+                    }
+
+                    handler.handle(new Either.Left<String, JsonObject>("missing.result"));
+                } else {
+                    handler.handle(new Either.Left<String, JsonObject>(event.left().getValue()));
+                }
+            }
+        }));
     }
 
 
