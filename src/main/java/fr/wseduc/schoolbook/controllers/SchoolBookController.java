@@ -22,7 +22,6 @@ import fr.wseduc.rs.Get;
 import fr.wseduc.rs.Post;
 import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.schoolbook.filters.StudentVisibilityFilter;
-import fr.wseduc.schoolbook.filters.WordOwnerFilter;
 import fr.wseduc.schoolbook.service.WordService;
 import fr.wseduc.schoolbook.service.impl.WordServiceImpl;
 import fr.wseduc.schoolbook.utils.StudentUtils;
@@ -37,6 +36,7 @@ import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.sql.OwnerOnly;
+import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.vertx.java.core.Handler;
@@ -59,6 +59,7 @@ public class SchoolBookController extends ControllerHelper {
 	private int pagingSize;
 
 	private final WordService wordService;
+	private final SqlCrudService crudService;
 
 	@Override
 	public void init(Vertx vertx, Container container, RouteMatcher rm,
@@ -69,6 +70,7 @@ public class SchoolBookController extends ControllerHelper {
 
 	public SchoolBookController(final int pagingSize) {
 		this.wordService = new WordServiceImpl();
+		this.crudService = new SqlCrudService(SchoolBook.SCHEMA, SchoolBook.WORD_TABLE);
 		this.pagingSize = pagingSize;
 	}
 
@@ -329,20 +331,17 @@ public class SchoolBookController extends ControllerHelper {
 	}
 
 
-	@Delete("/delete")
+	@Delete("/delete/:wordId")
 	@SecuredAction(value = "", type = ActionType.RESOURCE)
-	@ResourceFilter(WordOwnerFilter.class)
+	@ResourceFilter(OwnerOnly.class)
 	public void deleteWord(final HttpServerRequest request) {
-		final List<String> ids = request.params().getAll("id");
-		if(ids == null || ids.isEmpty()){
-			badRequest(request);
-			return;
-		}
+		final String id = request.params().get("wordId");
+
 		getUserInfos(this.eb, request, new Handler<UserInfos>() {
 			@Override
 			public void handle(UserInfos user) {
 				if(user != null){
-					wordService.delete(ids, defaultResponseHandler(request));
+					crudService.delete(id, defaultResponseHandler(request));
 				}else{
 					unauthorized(request);
 				}

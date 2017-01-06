@@ -81,15 +81,6 @@ public class WordServiceImpl implements WordService {
 	}
 
 	@Override
-	public void delete(List<String> wordIds, Handler<Either<String, JsonObject>> result) {
-		String deleteQuery =
-				"DELETE FROM " + schema + "word WHERE id IN " + Sql.listPrepared(wordIds.toArray());
-
-		sql.prepared(deleteQuery, new JsonArray(wordIds), SqlResult.validUniqueResultHandler(result));
-	}
-
-
-	@Override
 	public void list(String ownerId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
 		final int offset = page * pagingSize;
 		String query = "SELECT w.id, w.title, w.text, w.sending_date as sendingDate, w.acknowledgment, w.reply, w.category, " +
