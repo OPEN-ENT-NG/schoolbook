@@ -87,4 +87,76 @@ public class WordServiceImpl implements WordService {
 
 		sql.prepared(deleteQuery, new JsonArray(wordIds), SqlResult.validUniqueResultHandler(result));
 	}
+
+
+	@Override
+	public void list(String ownerId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
+		final int offset = page * pagingSize;
+		String query = "SELECT w.id, w.title, w.text, w.sending_date as sendingDate, w.acknowledgment, w.reply, w.category, " +
+				" COUNT(DISTINCT wur.user_id) AS total, COUNT(DISTINCT res.parent_id || res.student_id) AS respNumber, COUNT(DISTINCT ack.student_id) AS ackNumber " +
+				"FROM " + schema + "word AS w " +
+				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
+				" LEFT JOIN " + schema + "response  AS res ON res.word_id=w.id " +
+				" LEFT JOIN " + schema + "acknowledgment AS ack ON ack.word_id = w.id " +
+				" WHERE w.owner=? " +
+				" GROUP BY w.id" +
+				" ORDER BY sending_date DESC" +
+				" LIMIT ? OFFSET ?";
+
+		final JsonArray values = new JsonArray();
+		values.addString(ownerId).addNumber(pagingSize).addNumber(offset);
+
+		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler));
+	}
+
+	@Override
+	public void listWordByRecipient(String studentId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
+		final int offset = page * pagingSize;
+
+		final String query = "SELECT w.id, w.title, w.text, w.sending_date, w.acknowledgment, w.reply, w.category, wuo.id as owner, " +
+				"wuo.user_name as owner_name, r.responses, a.acknowledgments " +
+				"FROM " + schema + "word AS w " +
+				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
+				" INNER JOIN " + schema + "users AS wuo ON wuo.id = w.owner " +
+				" LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true " +
+				" LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true " +
+				" WHERE wur.user_id = ? " +
+				" ORDER BY sending_date DESC" +
+				" LIMIT ? OFFSET ?";
+
+		final JsonArray values = new JsonArray();
+		values.addString(studentId).addNumber(pagingSize).addNumber(offset);
+
+		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler));
+	}
+
+	public void wordReport(Number wordId, final Handler<Either<String, JsonArray>> handler) {
+		final String query = "SELECT u.id as student_id, u.user_name as student_name, r.responses, a.acknowledgments " +
+				"FROM " + schema + "word AS w " +
+				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
+				" INNER JOIN " + schema + "users AS u ON u.id = wur.user_id " +
+				" LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true " +
+				" LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true " +
+				" WHERE w.id = ? ";
+
+		final JsonArray values = new JsonArray();
+		values.addNumber(wordId);
+
+		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler));
+	}
+
+
+	private String queryLateralJoinResponse() {
+		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.parent_id, res.comment, rup.user_name as parent_name) r)))) AS responses " +
+				" FROM " + schema + "response  AS res  INNER JOIN " + schema + "users AS rup ON rup.id = res.parent_id " +
+				" WHERE res.word_id = w.id AND res.student_id = wur.user_id";
+	}
+
+	private String queryLateralJoinAck() {
+		return "SELECT array_to_json(array_agg(((SELECT a FROM (SELECT ack.id, ack.parent_id, aup.user_name as parent_name) a)))) AS acknowledgments " +
+				" FROM " + schema + "acknowledgment AS ack INNER JOIN " + schema + "users AS aup ON aup.id = ack.parent_id " +
+				" WHERE ack.word_id = w.id AND ack.student_id = wur.user_id";
+	}
+
+
 }
