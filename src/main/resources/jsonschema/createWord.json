@@ -9,9 +9,6 @@
     "text": {
       "type": "string"
     },
-    "acknowledgment": {
-      "type": "boolean"
-    },
     "reply": {
       "type": "boolean"
     },
@@ -53,7 +50,6 @@
   "required": [
     "title",
     "text",
-    "acknowledgment",
     "reply",
     "category"
   ]

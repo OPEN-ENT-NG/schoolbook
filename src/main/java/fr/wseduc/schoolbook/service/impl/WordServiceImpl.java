@@ -13,8 +13,6 @@ import org.vertx.java.core.json.JsonObject;
 import org.vertx.java.core.logging.Logger;
 import org.vertx.java.core.logging.impl.LoggerFactory;
 
-import java.util.List;
-
 public class WordServiceImpl implements WordService {
 	private final Sql sql;
 	private final String schema;
@@ -54,12 +52,15 @@ public class WordServiceImpl implements WordService {
 		final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
 		s.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
 
-		final String query = "INSERT INTO " + schema + "word (id, title, text, acknowledgment, reply, category, owner) " +
-				"VALUES (?,?,?,?,?,?,?)";
+		final String query = "INSERT INTO " + schema + "word (id, title, text, reply, category, owner, sending_groups) " +
+				"VALUES (?,?,?,?,?,?,?::jsonb)";
+
+		final JsonArray groups = word.getArray("groupList", null);
 
 		final JsonArray values = new JsonArray();
-		values.addNumber(wordId).addString(word.getString("title")).addString(word.getString("text")).addBoolean(word.getBoolean("acknowledgment"))
-				.addBoolean(word.getBoolean("reply")).addString(word.getString("category")).addString(user.getUserId());
+		values.addNumber(wordId).addString(word.getString("title")).addString(word.getString("text"))
+				.addBoolean(word.getBoolean("reply")).addString(word.getString("category")).addString(user.getUserId())
+				.add((groups != null && groups.size() != 0) ? groups : null);
 		s.prepared(query, values);
 	}
 
@@ -83,8 +84,8 @@ public class WordServiceImpl implements WordService {
 	@Override
 	public void list(String ownerId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
 		final int offset = page * pagingSize;
-		String query = "SELECT w.id, w.title, w.text, w.sending_date as sendingDate, w.acknowledgment, w.reply, w.category, " +
-				" COUNT(DISTINCT wur.user_id) AS total, COUNT(DISTINCT res.parent_id || res.student_id) AS respNumber, COUNT(DISTINCT ack.student_id) AS ackNumber " +
+		String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, " +
+				" COUNT(DISTINCT wur.user_id) AS total, COUNT(DISTINCT res.parent_id || res.student_id) AS resp_number, COUNT(DISTINCT ack.student_id) AS ack_number " +
 				"FROM " + schema + "word AS w " +
 				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
 				" LEFT JOIN " + schema + "response  AS res ON res.word_id=w.id " +
@@ -104,7 +105,7 @@ public class WordServiceImpl implements WordService {
 	public void listWordByRecipient(String studentId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
 		final int offset = page * pagingSize;
 
-		final String query = "SELECT w.id, w.title, w.text, w.sending_date, w.acknowledgment, w.reply, w.category, wuo.id as owner, " +
+		final String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, wuo.id as owner, " +
 				"wuo.user_name as owner_name, r.responses, a.acknowledgments " +
 				"FROM " + schema + "word AS w " +
 				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
