@@ -119,7 +119,7 @@ public class WordServiceImpl implements WordService {
 		final JsonArray values = new JsonArray();
 		values.addString(studentId).addNumber(pagingSize).addNumber(offset);
 
-		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler));
+		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler, "responses", "acknowledgments"));
 	}
 
 	public void wordReport(Number wordId, final Handler<Either<String, JsonArray>> handler) {
@@ -134,7 +134,7 @@ public class WordServiceImpl implements WordService {
 		final JsonArray values = new JsonArray();
 		values.addNumber(wordId);
 
-		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler));
+		sql.prepared(query.toString(), values, SqlResult.validResultHandler(handler, "responses", "acknowledgments"));
 	}
 
 
