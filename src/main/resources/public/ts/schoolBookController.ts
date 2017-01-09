@@ -9,21 +9,12 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 	function ($scope, route, model) {
 
 		$scope.words = schoolBook.words;
-		$scope.word = {};
 		$scope.step;
         $scope.visibleGroupUser;
         $scope.selectedUsers = [];
         $scope.selectedGroups = [];
 
-		route({
-			defaultView: function () {
-				template.open('main', 'word-list');
-			}
-		})
-
 		$scope.newWord = function(){
-			console.log($scope.words);
-		console.log(schoolBook.words);
             $scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.step=1;
 			template.open('main', 'new-word');
@@ -63,18 +54,9 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			template.open('main', 'word-list');
 		}
 
-		$scope.extractText = function(content){
-        	return $("<span>"+content+"</span>").text();
-    	};
-
     	$scope.formatDate = function(date){
 			return moment(date).format('LLLL');
 		};
-
-		$scope.hasCreationRight = function(date){
-			return model.me.profiles[0] === "Teacher";
-		};
-
 
         $scope.selectGroupOrUserItem = function (selectedItem) {
             if (selectedItem.type == 'group') {
