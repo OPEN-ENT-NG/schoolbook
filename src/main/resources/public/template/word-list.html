@@ -3,41 +3,4 @@
         <i class="schoolbook"></i><i18n ng-click="">schoolbook.title</i18n>
     </h1>
 </app-title>
-
-<div class="row" ng-if="hasCreationRight()">
-    <button class="right-magnet" ng-click="newWord()"><i18n>schoolbook.createWord</i18n></button>
-
-</div>
- <div ng-if="!words || words.lenght() == 0">
-
-     <p>
-         <h3 class="info">Aucun mot à signaler !</h3>
-     </p>
-
- </div>
- <div ng-repeat="word in words">
-        <div class="row">
-            <article class=" two cell">
-                <section class="">
-                    <div class="fixed-small centered-text round">
-                        <img ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
-                    </div>
-                    [[currentUser]]
-                    <span>[[formatDate(word.sending_date)]]</span>
-                    <p>
-                    </p>
-                </section>
-            </article>
-            <article class=" ten cell">
-                <section class="">
-                    <h2>[[word.title]]</h2>
-                    <p>
-                        [[word.text]]
-                    </p>
-                    <div ng-if="word.reply">
-                        <h4> reponse </h4>
-                    </div>
-                </section>
-            </article>
-        </div>
- </div>
+<container template="userView"></container>

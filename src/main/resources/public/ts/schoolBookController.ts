@@ -10,9 +10,23 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 
 		$scope.words = schoolBook.words;
 		$scope.step;
-        $scope.visibleGroupUser;
-        $scope.selectedUsers = [];
-        $scope.selectedGroups = [];
+		$scope.visibleGroupUser;
+		$scope.selectedUsers = [];
+		$scope.selectedGroups = [];
+
+		template.open('main', 'word-list');
+		template.open('userView', '');
+
+		$scope.loadTemplate = function(){
+			if(model.me.profiles[0] === "Relative"){
+				template.open('userView', 'word-list-parent');
+			}else if(model.me.profiles[0]  === "Student"){
+				template.open('userView', 'word-list-student');
+			}else{
+				template.open('userView', 'word-list-owner');
+				template.open('creation', 'new-word');	
+			}
+		}
 
 		$scope.newWord = function(){
             $scope.visibleGroupUser = new VisibleGroupUser();
@@ -79,6 +93,14 @@ export let schoolBookController = ng.controller('SchoolBookController', [
                 }
             }
         };
+
+		if(model.me.profiles) {
+			$scope.loadTemplate();
+		} else {
+			http().bind("request-ended.refreshAvatar", function() {
+				$scope.loadTemplate();
+			});
+		}
 	}
 ]);
 
