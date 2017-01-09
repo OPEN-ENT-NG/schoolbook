@@ -9,6 +9,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 	function ($scope, route, model) {
 
 		$scope.words = schoolBook.words;
+		$scope.page=0;
 		$scope.step;
 		$scope.visibleGroupUser;
 		$scope.selectedUsers = [];
@@ -23,15 +24,19 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			}else if(model.me.profiles[0]  === "Student"){
 				template.open('userView', 'word-list-student');
 			}else{
+				$scope.loadWordsOwner();
 				template.open('userView', 'word-list-owner');
-				template.open('creation', 'new-word');	
 			}
 		}
+
+		$scope.loadWordsOwner = function(){
+			schoolBook.loadWordsOwner({"page" : $scope.page++});
+		};
 
 		$scope.newWord = function(){
             $scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.step=1;
-			template.open('main', 'new-word');
+			template.open('userView', 'new-word');
 		}
 
 		$scope.saveNewWord = function(word){
@@ -40,11 +45,11 @@ export let schoolBookController = ng.controller('SchoolBookController', [
             word.groupList = cleanGroupOrUser($scope.selectedGroups);
 
 			new Word(word).save().then(function (ok) {
-                if (ok) {
-                    schoolBook.sync();
-                    template.open('main', 'word-list');
-                }
-            });
+				if (ok) {
+					schoolBook.sync();
+					template.open('userView', 'word-list');
+				}
+			});
 		}
 
         var cleanGroupOrUser = function(list) {
@@ -65,11 +70,11 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 		$scope.cancelNewWord = function(){
-			template.open('main', 'word-list');
+			template.open('userView', 'word-list-owner');
 		}
 
-    	$scope.formatDate = function(date){
-			return moment(date).format('LLLL');
+		$scope.formatDate = function(date){
+			return moment(date).format('dddd LL');
 		};
 
         $scope.selectGroupOrUserItem = function (selectedItem) {

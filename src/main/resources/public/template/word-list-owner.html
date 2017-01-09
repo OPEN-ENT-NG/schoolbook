@@ -1,0 +1,45 @@
+<div class="row">
+    <button class="right-magnet" ng-click="newWord()"><i18n>schoolbook.createWord</i18n></button>
+
+</div>
+<div ng-if="!words.all || words.all.lenght() == 0">
+
+    <div class="info ">
+        <h2><i18n>schoolbook.owner.noWord</i18n></h2>
+        <h2><i18n>schoolbook.words.order</i18n></h2>
+    </div>
+
+</div>
+<div ng-repeat="word in words.all" bottom-scroll="loadWordsOwner()">
+    <div class="row">
+        <article class=" two cell">
+            <section class="">
+                <div class="fixed-small centered-text round">
+                    <img ng-src="">
+                </div>
+                <span class="">[[formatDate(word.sendingDate)]]</span>
+                <p>
+                </p>
+            </section>
+        </article>
+        <article class=" ten cell">
+            <section >
+                <div class="content-block line" ng-click="openCloseContent(word)">
+                    <h2>[[word.title]]</h2>
+                    <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
+                </div>
+                <div class="content-block">
+                    <plus class="right-magnet">
+                    <button ng-click=""><i18n></i18n>correct</button>
+                        <button ng-click=""><i18n>print</i18n></button>
+                        <button ng-click=""><i18n>remove</i18n></button>
+                    </plus>
+                    <button class="right-magnet"> Accéder au suivi</button>
+                    Lu pour [[word.respNumber]]/[[word.total]] élève(s)
+                    [[word.ackNumber]]/[[word.total]] Réponses
+                </div>
+
+            </section>
+        </article>
+    </div>
+</div>
