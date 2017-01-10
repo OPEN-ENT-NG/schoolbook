@@ -1,15 +1,24 @@
 <div class="row">
     <button class="right-magnet" ng-click="newWord()"><i18n>schoolbook.createWord</i18n></button>
-
 </div>
+
+
 <div ng-if="!words.all || words.all.lenght() == 0">
 
-    <div class="info ">
-        <h2><i18n>schoolbook.owner.noWord</i18n></h2>
-        <h2><i18n>schoolbook.words.order</i18n></h2>
-    </div>
+    <p class="info reduce-block-eight ">
+	       <i class="chat"></i>
+           <b class="medium-text">
+               <i18n>schoolbook.owner.noWord</i18n>
+           </b>
+           <b class="medium-text">
+               <i18n>schoolbook.words.order</i18n>
+           </b>
+    </p>
+
 
 </div>
+
+
 <div ng-repeat="word in words.all" bottom-scroll="loadWordsOwner()">
     <div class="row">
         <article class=" two cell">
