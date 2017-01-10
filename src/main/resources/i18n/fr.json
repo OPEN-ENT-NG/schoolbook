@@ -27,6 +27,10 @@
 	"schoolbook.notify.error": "Erreur technique imprévue.",
 	"schoolbook.create.empty.users": "Le(s) groupe(s) sélectionné(s) ne contiennent pas d'élèves.",
 
+	"schoolbook.owner.noWord": "Vous n'avez échangé aucun mot pour le moment. Cliquez sur \"Créer un mot\" pour envoyer votre premier mot.",
+	"schoolbook.other.noWord": "Il n'y a pas encore de mot à consulter !",
+	"schoolbook.words.order": "Les messages les plus récents s'afficheront en haut de la liste.",
+
 	"schoolbook.manager":"Gestion",
 	"schoolbook.contrib":"Contribution",
 	"schoolbook.read":"Lecture",
@@ -40,6 +44,9 @@
 	"word.parameter": "Paramètres",
 	"word.share": "Partage",
 	"word.resume": "envoi",
+	"word.replies": "Réponses",
+	"word.acknowledgment.need": "Un responsable doit lire ce mot !",
+	"word.acknowledgment.users": "Lu par",
 
 	"word.content.title": "Rédiger un nouveau mot",
 	"word.recipient.title": "Ajouter des destinataires",

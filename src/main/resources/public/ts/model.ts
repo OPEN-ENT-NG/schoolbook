@@ -56,16 +56,13 @@ export class Response extends Model {
     parentName: string;
     comment: string;
 
-     constructor(data: any){
-        super(data);
-        this.formJson(data);
-        
+    constructor(data: any){
+        data.parentId = data.parent_id;
+        data.parentName = data.parent_name;
+        delete data.parent_id;
+        delete data.parent_name;
+        super(data);        
     }
-
-    formJson(data: any){
-        this.parentId = data.parent_id;
-        this.parentName = data.parent_name;
-    };
 }
 
 export class Acknowledgment extends Model {
@@ -73,16 +70,13 @@ export class Acknowledgment extends Model {
     parentId: string;
     parentName: string;
 
-     constructor(data: any){
+    constructor(data: any){
+        data.parentId = data.parent_id;
+        data.parentName = data.parent_name;
+        delete data.parent_id;
+        delete data.parent_name;
         super(data);
-        this.formJson();
     }
-
-    formJson(){
-        this.parentId = this.parent_id;
-        this.parentName = this.parent_name;
-    }
-
 }
 
 export abstract class Word extends Model{
@@ -93,9 +87,10 @@ export abstract class Word extends Model{
     reply: boolean;
     category: string;
 
-    fromJson(){
-        this.sendingDate = this.sending_date;
-        delete this.sending_date;
+    constructor(data: any){
+        data.sendingDate = data.sending_date;
+        delete data.sending_date;
+        super(data);
     }
 }
 
@@ -105,15 +100,11 @@ export class OwnerWord extends Word {
     ackNumber: number;
 
     constructor(data: any){
+        data.respNumber = data.resp_number;
+        data.ackNumber = data.ack_number;
+        delete data.resp_number;
+        delete data.ack_number;
         super(data);
-        this.fromJson();
-    }
-    fromJson(){
-        super.fromJson();
-        this.respNumber = this.resp_number;
-        this.ackNumber = this.ack_number;
-        delete this.resp_number;
-        delete this.ack_number;
     }
     
     save(): Promise<Boolean> {
@@ -136,46 +127,55 @@ export class UserWord extends Word {
 
 
     constructor(data: any) {
+        data.ownerName = data.owner_name
+        delete data.owner_name;
         super(data);
         this.collection(Response);
+        this.responses.load(data.responses)
         this.collection(Acknowledgment);
-        this.fromJson();
+        this.acknowledgments.load(data.acknowledgments)
     }
-
-    fromJson(){
-        super.fromJson();
-        this.ownerName = this.owner_name;
-        delete this.owner_name
-    }
-
 }
 
 export class SchoolBook extends Model{
     words: Collection<Word>;
+    eof: boolean;
 
     constructor(){
         super();
+        this.eof=false;
         this.collection(Word);
     }
 
-   
     loadWordsOwner(content: any){
+        if(this.eof)
+            return;
         http().postJson("/schoolbook/list", content).done((words) => {
-            words.forEach((word) => {
-                this.words.push(new OwnerWord(word));
-            })
+            if(words.length == 0){
+                this.eof=true;
+            }else{
+                words.forEach((word) => {
+                    this.words.push(new OwnerWord(word));
+                })
+            }
         })
     }
 
     loadWordsUser(page: number, studentId: string){
+        if(this.eof)
+            return;
         http().get("/schoolbook/list/"+page+"/"+studentId).done((words) => {
-            words.forEach((word) => {
-                if(!word.responses)
-                    word.responses=[]
-                if(!word.acknowledgments)
-                    word.acknowledgments=[]
-                this.words.push(new UserWord(word));
-            })
+            if(words.length == 0){
+                this.eof=true;
+            }else{
+                words.forEach((word) => {
+                    if(!word.responses)
+                        word.responses=[]
+                    if(!word.acknowledgments)
+                        word.acknowledgments=[]
+                    this.words.push(new UserWord(word));
+                })
+            }
         })
     }
 }

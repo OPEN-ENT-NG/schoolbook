@@ -22,6 +22,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			if(model.me.profiles[0] === "Relative"){
 				template.open('userView', 'word-list-parent');
 			}else if(model.me.profiles[0]  === "Student"){
+				$scope.loadWordsStudent();
 				template.open('userView', 'word-list-student');
 			}else{
 				$scope.loadWordsOwner();
@@ -33,6 +34,17 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			schoolBook.loadWordsOwner({"page" : $scope.page++});
 		};
 
+		$scope.loadWordsStudent = function(){
+			schoolBook.loadWordsUser($scope.page++, model.me.userId);
+		};
+
+		$scope.openCloseContent= function(element){
+			if(element.slided)
+				element.slided=false;
+			else
+				element.slided=true;
+		}
+		
 		$scope.newWord = function(){
             $scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.step=1;
@@ -74,7 +86,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 		$scope.formatDate = function(date){
-			return moment(date).format('dddd LL');
+			return moment(date).utc().local().format('dddd LL');
 		};
 
         $scope.selectGroupOrUserItem = function (selectedItem) {
