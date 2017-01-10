@@ -1,6 +1,7 @@
 package fr.wseduc.schoolbook.controllers;
 
 import fr.wseduc.rs.Post;
+import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.schoolbook.filters.AcknowledgeOwnerFilter;
 import fr.wseduc.schoolbook.filters.ReplyFilter;
 import fr.wseduc.schoolbook.service.AcknowledgeService;
@@ -9,24 +10,35 @@ import fr.wseduc.schoolbook.service.impl.AcknowledgeServiceImpl;
 import fr.wseduc.schoolbook.service.impl.ResponseServiceImpl;
 import fr.wseduc.security.ActionType;
 import fr.wseduc.security.SecuredAction;
-import fr.wseduc.webutils.http.BaseController;
+import fr.wseduc.webutils.Either;
+import fr.wseduc.webutils.http.Renders;
+import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.http.filter.ResourceFilter;
+import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
 import org.vertx.java.core.http.HttpServerRequest;
+import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
-import static org.entcore.common.http.response.DefaultResponseHandler.defaultResponseHandler;
 import static org.entcore.common.user.UserUtils.getUserInfos;
 
-public class RelationController extends BaseController {
+public class RelationController extends ControllerHelper {
 	private final ResponseService responseService;
 	private final AcknowledgeService acknowledgeService;
+	private final SqlCrudService wordCrudService;
+	private enum NotificationType {RESPONSE, ACKNOWLEDGE}
 
 	public RelationController() {
 		this.responseService = new ResponseServiceImpl();
 		this.acknowledgeService = new AcknowledgeServiceImpl();
+
+		this.wordCrudService = new SqlCrudService(SchoolBook.SCHEMA, SchoolBook.WORD_TABLE, null,
+				new JsonArray().addString("title").addString("owner"), null);
 	}
 
 	@Post("/relation/reply/:id")
@@ -51,10 +63,36 @@ public class RelationController extends BaseController {
 								badRequest(request);
 								return;
 							}
-							responseService.create(wordId, user, studentId, comment, defaultResponseHandler(request));
+
+							wordCrudService.retrieve(wordId, new Handler<Either<String, JsonObject>>() {
+								@Override
+								public void handle(Either<String, JsonObject> event) {
+									if (event.isRight()) {
+										final JsonObject word =  event.right().getValue();
+										final String title = word.getString("title");
+										final String owner = word.getString("owner");
+										responseService.create(wordId, user, studentId, comment, new Handler<Either<String, JsonObject>>() {
+											@Override
+											public void handle(Either<String, JsonObject> event) {
+												if (event.isRight()) {
+													sendNotification(request, NotificationType.RESPONSE, user, owner, title, wordId);
+
+													Renders.renderJson(request, event.right().getValue());
+												} else {
+													JsonObject error = new JsonObject()
+															.putString("error", event.left().getValue());
+													Renders.renderJson(request, error, 400);
+												}
+											}
+										});
+									} else {
+										Renders.renderError(request);
+									}
+								}
+							});
 						}
 					});
-				}else{
+				} else {
 					unauthorized(request);
 				}
 			}
@@ -75,9 +113,34 @@ public class RelationController extends BaseController {
 
 		getUserInfos(this.eb, request, new Handler<UserInfos>() {
 			@Override
-			public void handle(UserInfos user) {
+			public void handle(final UserInfos user) {
 				if(user != null){
-					acknowledgeService.create(wordId, user, studentId, defaultResponseHandler(request));
+					wordCrudService.retrieve(wordId, new Handler<Either<String, JsonObject>>() {
+						@Override
+						public void handle(Either<String, JsonObject> event) {
+							if (event.isRight()) {
+								final JsonObject word =  event.right().getValue();
+								final String title = word.getString("title");
+								final String owner = word.getString("owner");
+								acknowledgeService.create(wordId, user, studentId, new Handler<Either<String, JsonObject>>() {
+									@Override
+									public void handle(Either<String, JsonObject> event) {
+										if (event.isRight()) {
+											sendNotification(request, NotificationType.ACKNOWLEDGE, user, owner, title, wordId);
+											Renders.renderJson(request, event.right().getValue());
+										} else {
+											JsonObject error = new JsonObject()
+													.putString("error", event.left().getValue());
+											Renders.renderJson(request, error, 400);
+										}
+									}
+								});
+							} else {
+								Renders.renderError(request);
+							}
+						}
+					});
+
 				}else{
 					unauthorized(request);
 				}
@@ -85,4 +148,30 @@ public class RelationController extends BaseController {
 			}
 		});
 	}
+
+	private void sendNotification(final HttpServerRequest request, final NotificationType notificationType, final UserInfos user,
+	                              final String recipient, final String wordTitle,
+	                              final String resourceId) {
+
+		final List<String> recipients = new ArrayList<>();
+		recipients.add(recipient);
+
+		String notificationName;
+
+		final JsonObject params = new JsonObject();
+
+		if (NotificationType.RESPONSE.equals(notificationType)) {
+			notificationName = "response";
+				params.putString("resourceUri", "/schoolbook#/report/" + resourceId);
+		} else {
+			notificationName = "acknowledge";
+		}
+
+		params.putString("wordTitle", wordTitle);
+		params.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
+		params.putString("username", user.getUsername());
+
+		this.notification.notifyTimeline(request, "schoolbook." + notificationName, user, recipients, resourceId, params);
+	}
+
 }

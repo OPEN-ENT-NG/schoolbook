@@ -1,0 +1,14 @@
+{
+    "schoolbook": "Carnet de liaison",
+    "schoolbook.acknowledge": "Comfirmer de lecture d'un mot",
+    "schoolbook.response": "Répondre à un mot",
+    "schoolbook.publish": "Envoyer un mot",
+    "schoolbook.notify.response.intro": "a répondu au mot",
+    "schoolbook.notify.response.link": "Accédez au suivi du mot en cliquant",
+    "schoolbook.notify.response.link.value": "ici",
+    "schoolbook.notify.acknowledge": "a confirmé la lecture du mot",
+    "schoolbook.notify.publish1": "a publié le mot",
+    "schoolbook.notify.publish2": "dans le carnet de liaison.",
+    "schoolbook.notify.publish.link": "Accédez au mot en cliquant",
+    "schoolbook.notify.publish.link.value": "ici"
+}

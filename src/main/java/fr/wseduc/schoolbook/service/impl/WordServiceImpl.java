@@ -37,7 +37,16 @@ public class WordServiceImpl implements WordService {
 
 					createWord(s, wordId, word, user);
 					createUserRecipient(s, wordId, usersJa);
-					sql.transaction(s.build(), SqlResult.validUniqueResultHandler(0, handler));
+					sql.transaction(s.build(), SqlResult.validUniqueResultHandler(0, new Handler<Either<String, JsonObject>>() {
+						@Override
+						public void handle(Either<String, JsonObject> event) {
+							if (event.isRight()) {
+								handler.handle(new Either.Right<String, JsonObject>(new JsonObject().putNumber("id", wordId)));
+							} else {
+								handler.handle(new Either.Left<String, JsonObject>(event.left().getValue()));
+							}
+						}
+					}));
 				} else {
 					log.error("failure to create a word : " + event.left().getValue());
 					handler.handle(new Either.Left<String, JsonObject>(event.left().getValue()));
