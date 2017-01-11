@@ -41,11 +41,11 @@ CREATE TABLE schoolbook.acknowledgment
 (
   id BIGSERIAL NOT NULL,
   word_id bigint NOT NULL,
-  parent_id character varying(36) NOT NULL,
+  owner character varying(36) NOT NULL,
   student_id character varying(36) NOT NULL,
   CONSTRAINT acknowledgment_pkey PRIMARY KEY (id),
   CONSTRAINT acknowledgment_word_id_fk FOREIGN KEY (word_id) REFERENCES schoolbook.word (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE CASCADE,
-  CONSTRAINT acknowledgment_parent_id_fk FOREIGN KEY (parent_id) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,
+  CONSTRAINT acknowledgment_owner_id_fk FOREIGN KEY (owner) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,
   CONSTRAINT acknowledgment_student_id_fk FOREIGN KEY (student_id) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL
 );
 
@@ -53,12 +53,12 @@ CREATE TABLE schoolbook.response
 (
   id BIGSERIAL NOT NULL,
   word_id bigint NOT NULL,
-  parent_id character varying(36) NOT NULL,
+  owner character varying(36) NOT NULL,
   student_id character varying(36) NOT NULL,
   comment text NOT NULL,
   CONSTRAINT response_pkey PRIMARY KEY (id),
   CONSTRAINT response_word_id_fk FOREIGN KEY (word_id) REFERENCES schoolbook.word (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE CASCADE,
-  CONSTRAINT response_parent_id_fk FOREIGN KEY (parent_id) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,
+  CONSTRAINT response_owner_id_fk FOREIGN KEY (owner) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,
   CONSTRAINT response_student_id_fk FOREIGN KEY (student_id) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL
 );
 

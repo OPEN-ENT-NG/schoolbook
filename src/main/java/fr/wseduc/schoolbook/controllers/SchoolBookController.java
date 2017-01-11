@@ -231,7 +231,7 @@ public class SchoolBookController extends ControllerHelper {
 													safeUsersCollections(membersJa, usersSafe, userIds);
 
 													word.putArray("globalUsers", usersSafe);
-													publishAndNotifies(word, user, userIds, request);
+													publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
 
 												} else {
 													log.error("Failure to find group members : JsonArray null");
@@ -247,7 +247,7 @@ public class SchoolBookController extends ControllerHelper {
 								safeUsersCollections(usersJa, usersSafe, userIds);
 
 								word.putArray("globalUsers", usersSafe);
-								publishAndNotifies(word, user, userIds, request);
+								publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
 							}
 						}
 					});
@@ -271,36 +271,32 @@ public class SchoolBookController extends ControllerHelper {
 		}
 	}
 
-	private void publishAndNotifies(final JsonObject word, final UserInfos user, final Set<String> userIds, final HttpServerRequest request) {
+	private void publishAndNotifies(final JsonObject word, final UserInfos user, final List<String> userIds, final HttpServerRequest request) {
 		if (userIds.size() > 0) {
 			wordService.publish(word, user, new Handler<Either<String, JsonObject>>() {
 				@Override
 				public void handle(Either<String, JsonObject> event) {
 					if (event.isRight()) {
+						final String wordId = event.right().getValue().getNumber("id").toString();
 						StudentUtils.findRelative(eb, user.getUserId(), new JsonArray(new ArrayList(userIds)), new Handler<JsonArray>() {
 							@Override
 							public void handle(JsonArray relatives) {
 								if (relatives != null && relatives.size() > 0) {
-									final List<String> recipientSet = new ArrayList<String>();
+									final List<String> relativeRecipient = new ArrayList<String>();
 									for (int i = 0; i < relatives.size(); i++) {
 										if (!(relatives.get(i) instanceof JsonObject)) continue;
-										recipientSet.add(relatives.<JsonObject>get(i).getString("id"));
+										relativeRecipient.add(relatives.<JsonObject>get(i).getString("id"));
 									}
-									// without ack only relative
-									if (word.getBoolean("acknowledgment", false)) {
-										//TODO
-										// sendNotification();
-									} else {
-										//relative + student
-										recipientSet.addAll(userIds);
-										//TODO
-										// sendNotification();
-									}
+
+									userIds.addAll(relativeRecipient);
+
+									sendNotification(request, wordId, user, userIds, word.getString("title"));
 
 									Renders.created(request);
 
 								} else {
 									log.warn("No relative found for notification when creating the word");
+									sendNotification(request, wordId, user, userIds, word.getString("title"));
 									Renders.created(request);
 								}
 							}
@@ -315,19 +311,15 @@ public class SchoolBookController extends ControllerHelper {
 		}
 	}
 
-	//TODO
-	private void sendNotification(final HttpServerRequest request, final String notificationName,
-	                              final UserInfos user, final List<String> recipientSet, final String relativeUri, final String wordTitle,
-	                              final String idResource) {
-		JsonObject params = new JsonObject();
-		params.putString("uri", container.config().getString("host", "http://localhost:8090") +
-				"/schoolbook#" + relativeUri);
-		params.putString("userUri", container.config().getString("host", "http://localhost:8090") +
-				"/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
-		params.putString("username", user.getUsername());
-		params.putString("wordTitle", wordTitle);
-		params.putString("resourceUri", params.getString("uri"));
-		this.notification.notifyTimeline(request,"schoolbook." + notificationName, user, recipientSet, idResource, params);
+	private void sendNotification(final HttpServerRequest request, final String resourceId,
+	                              final UserInfos user, final List<String> recipientSet, final String wordTitle) {
+		final JsonObject params = new JsonObject()
+				.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+				.putString("username", user.getUsername())
+				.putString("wordTitle", wordTitle)
+				.putString("resourceUri", "/schoolbook#/word/" + resourceId);
+
+		this.notification.notifyTimeline(request,"schoolbook.publish", user, recipientSet, null, params);
 	}
 
 

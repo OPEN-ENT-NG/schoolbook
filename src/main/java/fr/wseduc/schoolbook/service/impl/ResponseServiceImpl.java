@@ -13,6 +13,9 @@ import org.vertx.java.core.json.JsonObject;
 import org.vertx.java.core.logging.Logger;
 import org.vertx.java.core.logging.impl.LoggerFactory;
 
+import static org.entcore.common.sql.Sql.parseId;
+import static org.entcore.common.sql.SqlResult.validRowsResultHandler;
+
 public class ResponseServiceImpl implements ResponseService{
     private final Sql sql;
     private final String schema;
@@ -34,7 +37,7 @@ public class ResponseServiceImpl implements ResponseService{
         final Object wId = Sql.parseId(wordId);
 
         final String query =
-                "INSERT INTO " + schema + "response (parent_id, word_id, student_id, comment) VALUES (?,?,?,?) returning id as response_id";
+                "INSERT INTO " + schema + "response (owner, word_id, student_id, comment) VALUES (?,?,?,?) returning id as response_id";
 
         final JsonArray values = new JsonArray().add(user.getUserId()).add(wId).add(studentId).add(text);
 
@@ -42,8 +45,8 @@ public class ResponseServiceImpl implements ResponseService{
 
         //ack if not exist
         final String queryAck =
-                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) SELECT ?,?,? WHERE NOT EXISTS " +
-                        "(SELECT 1 FROM " + schema + "acknowledgment WHERE parent_id = ? AND word_id = ? AND student_id = ?) returning id as acknowledgment_id";
+                "INSERT INTO " + schema + "acknowledgment (owner, word_id, student_id) SELECT ?,?,? WHERE NOT EXISTS " +
+                        "(SELECT 1 FROM " + schema + "acknowledgment WHERE owner = ? AND word_id = ? AND student_id = ?) returning id as acknowledgment_id";
         final JsonArray ackValues = new JsonArray().add(user.getUserId()).add(wId).add(studentId)
                 .add(user.getUserId()).add(wId).add(studentId);
 
@@ -82,5 +85,13 @@ public class ResponseServiceImpl implements ResponseService{
         }));
     }
 
+    public void update(final String id, final String text,
+                       final Handler<Either<String, JsonObject>> handler) {
+
+        final String query =
+                "UPDATE " + schema + "response SET comment = ? WHERE id = ?";
+
+        sql.prepared(query, new JsonArray().addString(text).add(parseId(id)), validRowsResultHandler(handler));
+    }
 
 }

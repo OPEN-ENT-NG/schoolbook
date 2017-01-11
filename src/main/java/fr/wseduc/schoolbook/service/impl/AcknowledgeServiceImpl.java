@@ -32,7 +32,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService{
         builder.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
 
         String query =
-                "INSERT INTO " + schema + "acknowledgment (parent_id, word_id, student_id) VALUES (?,?,?) returning id";
+                "INSERT INTO " + schema + "acknowledgment (owner, word_id, student_id) VALUES (?,?,?) returning id";
         JsonArray values = new JsonArray()
                 .add(user.getUserId())
                 .add(Sql.parseId(wordId))
