@@ -138,7 +138,8 @@ public class WordServiceImpl implements WordService {
 				" INNER JOIN " + schema + "users AS u ON u.id = wur.user_id " +
 				" LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true " +
 				" LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true " +
-				" WHERE w.id = ? ";
+				" WHERE w.id = ? " +
+				"ORDER BY u.user_name ";
 
 		final JsonArray values = new JsonArray();
 		values.addNumber(wordId);
