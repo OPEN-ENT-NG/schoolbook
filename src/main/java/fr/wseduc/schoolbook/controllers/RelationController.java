@@ -1,6 +1,7 @@
 package fr.wseduc.schoolbook.controllers;
 
 import fr.wseduc.rs.Post;
+import fr.wseduc.rs.Put;
 import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.schoolbook.filters.AcknowledgeOwnerFilter;
 import fr.wseduc.schoolbook.filters.ReplyFilter;
@@ -14,6 +15,7 @@ import fr.wseduc.webutils.Either;
 import fr.wseduc.webutils.http.Renders;
 import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.http.filter.ResourceFilter;
+import org.entcore.common.http.filter.sql.OwnerOnly;
 import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.Handler;
@@ -25,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
+import static org.entcore.common.http.response.DefaultResponseHandler.notEmptyResponseHandler;
 import static org.entcore.common.user.UserUtils.getUserInfos;
 
 public class RelationController extends ControllerHelper {
@@ -41,11 +44,11 @@ public class RelationController extends ControllerHelper {
 				new JsonArray().addString("title").addString("owner"), null);
 	}
 
-	@Post("/relation/reply/:id")
+	@Post("/relation/reply/:wordId")
 	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	@ResourceFilter(ReplyFilter.class)
 	public void replyWord(final HttpServerRequest request){
-		final String wordId = request.params().get("id");
+		final String wordId = request.params().get("wordId");
 		if(wordId == null || wordId.trim().isEmpty()){
 			badRequest(request);
 			return;
@@ -95,6 +98,39 @@ public class RelationController extends ControllerHelper {
 				} else {
 					unauthorized(request);
 				}
+			}
+		});
+	}
+
+	@Put("/relation/reply/:id")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(OwnerOnly.class)
+	public void updateReplyWord(final HttpServerRequest request) {
+		final String responseId = request.params().get("id");
+		if(responseId == null || responseId.trim().isEmpty()){
+			badRequest(request);
+			return;
+		}
+
+		getUserInfos(this.eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					bodyToJson(request, new Handler<JsonObject>() {
+						@Override
+						public void handle(JsonObject content) {
+							final String comment = content.getString("text");
+							if (comment == null || comment.trim().isEmpty()) {
+								badRequest(request);
+								return;
+							}
+							responseService.update(responseId, comment, notEmptyResponseHandler(request));
+						}
+					});
+				} else {
+					unauthorized(request);
+				}
+
 			}
 		});
 	}

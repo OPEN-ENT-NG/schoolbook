@@ -10,6 +10,7 @@ import org.entcore.common.sql.SqlConfs;
 public class SchoolBook extends BaseServer {
 	public final static String SCHEMA = "schoolbook";
 	public final static String WORD_TABLE = "word";
+	public final static String RESPONSE_TABLE = "response";
 
 	@Override
 	public void start() {
@@ -19,6 +20,10 @@ public class SchoolBook extends BaseServer {
 		schoolBookConf.setSchema(SCHEMA);
 		schoolBookConf.setTable(WORD_TABLE);
 		schoolBookConf.setResourceIdLabel("wordId");
+
+		SqlConf relationConf = SqlConfs.createConf(RelationController.class.getName());
+		relationConf.setSchema(SCHEMA);
+		relationConf.setTable(RESPONSE_TABLE);
 
 		addController(new SchoolBookController(config.getInteger("paging-size", 10)));
 		addController(new RelationController());

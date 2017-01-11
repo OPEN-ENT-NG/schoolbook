@@ -13,6 +13,9 @@ import org.vertx.java.core.json.JsonObject;
 import org.vertx.java.core.logging.Logger;
 import org.vertx.java.core.logging.impl.LoggerFactory;
 
+import static org.entcore.common.sql.Sql.parseId;
+import static org.entcore.common.sql.SqlResult.validRowsResultHandler;
+
 public class ResponseServiceImpl implements ResponseService{
     private final Sql sql;
     private final String schema;
@@ -82,5 +85,13 @@ public class ResponseServiceImpl implements ResponseService{
         }));
     }
 
+    public void update(final String id, final String text,
+                       final Handler<Either<String, JsonObject>> handler) {
+
+        final String query =
+                "UPDATE " + schema + "response SET comment = ? WHERE id = ?";
+
+        sql.prepared(query, new JsonArray().addString(text).add(parseId(id)), validRowsResultHandler(handler));
+    }
 
 }

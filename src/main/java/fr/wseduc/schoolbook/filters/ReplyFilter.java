@@ -28,7 +28,7 @@ public class ReplyFilter implements ResourcesProvider{
     @Override
     public void authorize(final HttpServerRequest request, final Binding binding, final UserInfos user, final Handler<Boolean> handler) {
 
-        final String wordId = request.params().get("id");
+        final String wordId = request.params().get("wordId");
         if(wordId == null || wordId.trim().isEmpty()){
             handler.handle(false);
             return;
