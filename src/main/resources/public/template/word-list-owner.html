@@ -22,25 +22,32 @@
 <div ng-repeat="word in words.all" bottom-scroll="loadWordsOwner()">
 
 
-    <div class="row">
+    <div class="flex-row flex-start reduce-block-eight">
 
-        <article class="two cell vertical-card">
+        <article class="vertical-card">
     		<div class="row">
     			<figure class="centered-text">
 
     				<!-- <img class="round" ng-src="http://www.okamy.net/images/voir.png"> -->
-    				<i class="chat bg-secondary sticker round"></i>
+    				<i class="calendar-large bg-secondary sticker round"></i>
     			</figure>
     			<figcaption class="centered-text small-text">[[formatDate(word.sendingDate)]]</figcaption>
     		</div>
     	</article>
 
-        <article class=" ten cell">
-            <section >
-                <div class="content-block line" ng-click="openCloseContent(word)">
-                    <h2>[[word.title]]</h2>
+        <article class="bubble-right">
+            <section>
+
+                <div ng-click="openCloseContent(word)">
+
+                    <h2> <i class=" "></i>[[word.title]]</h2>
                     <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
+
+                    <div class="row centered-text">
+                        <i class="dotsx3"></i>
+                    </div>
                 </div>
+
                 <div class="content-block">
                     <plus class="right-magnet">
                     <button ng-click=""><i18n></i18n>correct</button>
@@ -54,6 +61,7 @@
 
             </section>
         </article>
+
     </div>
 
 
