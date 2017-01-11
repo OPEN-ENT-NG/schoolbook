@@ -94,7 +94,7 @@ public class WordServiceImpl implements WordService {
 	public void list(String ownerId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler) {
 		final int offset = page * pagingSize;
 		String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, " +
-				" COUNT(DISTINCT wur.user_id) AS total, COUNT(DISTINCT res.parent_id || res.student_id) AS resp_number, COUNT(DISTINCT ack.student_id) AS ack_number " +
+				" COUNT(DISTINCT wur.user_id) AS total, COUNT(DISTINCT res.owner || res.student_id) AS resp_number, COUNT(DISTINCT ack.student_id) AS ack_number " +
 				"FROM " + schema + "word AS w " +
 				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
 				" LEFT JOIN " + schema + "response  AS res ON res.word_id=w.id " +
@@ -148,14 +148,14 @@ public class WordServiceImpl implements WordService {
 
 
 	private String queryLateralJoinResponse() {
-		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.parent_id, res.comment, rup.user_name as parent_name) r)))) AS responses " +
-				" FROM " + schema + "response  AS res  INNER JOIN " + schema + "users AS rup ON rup.id = res.parent_id " +
+		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.owner, res.comment, rup.user_name as parent_name) r)))) AS responses " +
+				" FROM " + schema + "response  AS res  INNER JOIN " + schema + "users AS rup ON rup.id = res.owner " +
 				" WHERE res.word_id = w.id AND res.student_id = wur.user_id";
 	}
 
 	private String queryLateralJoinAck() {
-		return "SELECT array_to_json(array_agg(((SELECT a FROM (SELECT ack.id, ack.parent_id, aup.user_name as parent_name) a)))) AS acknowledgments " +
-				" FROM " + schema + "acknowledgment AS ack INNER JOIN " + schema + "users AS aup ON aup.id = ack.parent_id " +
+		return "SELECT array_to_json(array_agg(((SELECT a FROM (SELECT ack.id, ack.owner, aup.user_name as parent_name) a)))) AS acknowledgments " +
+				" FROM " + schema + "acknowledgment AS ack INNER JOIN " + schema + "users AS aup ON aup.id = ack.owner " +
 				" WHERE ack.word_id = w.id AND ack.student_id = wur.user_id";
 	}
 

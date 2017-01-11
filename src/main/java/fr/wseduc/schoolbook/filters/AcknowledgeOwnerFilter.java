@@ -40,7 +40,7 @@ public class AcknowledgeOwnerFilter implements ResourcesProvider{
         final String query =
                 "SELECT count(w.id) FROM " + schema + "word AS w INNER JOIN " + schema + "word_user_recipient AS wur ON (w.id=wur.word_id) " +
                         "WHERE w.id = ? AND wur.user_id = ? AND NOT EXISTS (" +
-                        " SELECT 1 FROM " + schema + "acknowledgment AS a WHERE a.parent_id = ? AND a.student_id = ? AND a.word_id = ?" +
+                        " SELECT 1 FROM " + schema + "acknowledgment AS a WHERE a.owner = ? AND a.student_id = ? AND a.word_id = ?" +
                         ")";
 
         final JsonArray values = new JsonArray()
