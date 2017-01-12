@@ -91,7 +91,7 @@ public class SchoolBookController extends ControllerHelper {
 						@Override
 						public void handle(final JsonObject param) {
 							final int page = param.getInteger("page", 0);
-							wordService.list(user.getUserId(), page, pagingSize, getListResponseHandler(request, page));
+							wordService.list(user.getUserId(), page, pagingSize, DefaultResponseHandler.arrayResponseHandler(request));
 						}
 					});
 				} else {
@@ -121,7 +121,7 @@ public class SchoolBookController extends ControllerHelper {
 			@Override
 			public void handle(final UserInfos user) {
 				if (user != null) {
-					wordService.listWordByRecipient(studentId, page, pagingSize, getListResponseHandler(request, page));
+					wordService.listWordByRecipient(studentId, page, pagingSize, DefaultResponseHandler.arrayResponseHandler(request));
 				} else {
 					log.debug("User not found in session.");
 					unauthorized(request);
@@ -154,24 +154,6 @@ public class SchoolBookController extends ControllerHelper {
 				}
 			}
 		});
-	}
-
-	private Handler<Either<String, JsonArray>> getListResponseHandler(final HttpServerRequest request, final int page) {
-		return new Handler<Either<String, JsonArray>>() {
-			@Override
-			public void handle(Either<String, JsonArray> event) {
-				if (event.isRight()) {
-					if (event.right().getValue() != null && (event.right().getValue().size() > 0 || page > 0)) {
-						Renders.renderJson(request, event.right().getValue());
-					} else {
-						//not a not found (catch by reverse proxy)
-						Renders.badRequest(request, "schoolbook.words.empty");
-					}
-				} else {
-					Renders.renderError(request);
-				}
-			}
-		};
 	}
 
 	private Long parseLong(String number) {
