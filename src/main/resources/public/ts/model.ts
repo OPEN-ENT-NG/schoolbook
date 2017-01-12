@@ -149,21 +149,25 @@ export class UserWord extends Word {
 export class SchoolBook extends Model{
     words: Collection<Word>;
     eof: boolean;
+    loading: boolean;
 
     constructor(){
         super();
         this.eof=false;
+        this.loading=false;
         this.collection(Word);
     }
 
     clearWords(){
         this.eof=false;
+        this.loading=false;
         this.words.removeAll();
     }
 
     loadWordsOwner(content: any){
-        if(this.eof)
+        if(this.eof || this.loading)
             return;
+        this.loading = true;
         http().postJson("/schoolbook/list", content).done((words) => {
             if(words.length == 0){
                 this.eof=true;
@@ -172,12 +176,14 @@ export class SchoolBook extends Model{
                     this.words.push(new OwnerWord(word));
                 })
             }
+            this.loading = false;
         })
     }
 
     loadWordsUser(page: number, studentId: string){
-        if(this.eof)
+        if(this.eof || this.loading)
             return;
+        this.loading = true;
         http().get("/schoolbook/list/"+page+"/"+studentId).done((words) => {
             if(words.length == 0){
                 this.eof=true;
@@ -190,6 +196,7 @@ export class SchoolBook extends Model{
                     this.words.push(new UserWord(word));
                 })
             }
+            this.loading = false;
         })
     }
 }
