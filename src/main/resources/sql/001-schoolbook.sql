@@ -22,8 +22,8 @@ CREATE TABLE schoolbook.word
   category character varying(20) NOT NULL,
   sending_groups jsonb,
   owner character varying(36) NOT NULL,
-  created TIMESTAMP DEFAULT NOW(),
-  modified TIMESTAMP DEFAULT NOW(),
+  created TIMESTAMP NOT NULL DEFAULT NOW(),
+  modified TIMESTAMP NOT NULL DEFAULT NOW(),
   CONSTRAINT word_pkey PRIMARY KEY (id),
   CONSTRAINT schoolbook_owner_fk FOREIGN KEY(owner) REFERENCES schoolbook.users(id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE NO ACTION
 );
@@ -43,6 +43,8 @@ CREATE TABLE schoolbook.acknowledgment
   word_id bigint NOT NULL,
   owner character varying(36) NOT NULL,
   student_id character varying(36) NOT NULL,
+  created TIMESTAMP NOT NULL DEFAULT NOW(),
+  modified TIMESTAMP NOT NULL DEFAULT NOW(),
   CONSTRAINT acknowledgment_pkey PRIMARY KEY (id),
   CONSTRAINT acknowledgment_word_id_fk FOREIGN KEY (word_id) REFERENCES schoolbook.word (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE CASCADE,
   CONSTRAINT acknowledgment_owner_id_fk FOREIGN KEY (owner) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,
@@ -56,6 +58,8 @@ CREATE TABLE schoolbook.response
   owner character varying(36) NOT NULL,
   student_id character varying(36) NOT NULL,
   comment text NOT NULL,
+  created TIMESTAMP NOT NULL DEFAULT NOW(),
+  modified TIMESTAMP NOT NULL DEFAULT NOW(),
   CONSTRAINT response_pkey PRIMARY KEY (id),
   CONSTRAINT response_word_id_fk FOREIGN KEY (word_id) REFERENCES schoolbook.word (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE CASCADE,
   CONSTRAINT response_owner_id_fk FOREIGN KEY (owner) REFERENCES schoolbook.users (id) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE SET NULL,

@@ -16,10 +16,7 @@
 
 package fr.wseduc.schoolbook.controllers;
 
-import fr.wseduc.rs.ApiDoc;
-import fr.wseduc.rs.Delete;
-import fr.wseduc.rs.Get;
-import fr.wseduc.rs.Post;
+import fr.wseduc.rs.*;
 import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.schoolbook.filters.StudentVisibilityFilter;
 import fr.wseduc.schoolbook.service.WordService;
@@ -253,6 +250,30 @@ public class SchoolBookController extends ControllerHelper {
 					});
 				} else {
 					log.debug("User not found in session.");
+					unauthorized(request);
+				}
+			}
+		});
+	}
+
+	@Put("/word/:wordId")
+	@ApiDoc("Update word")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(OwnerOnly.class)
+	public void updateWord(final HttpServerRequest request) {
+		final String id = request.params().get("wordId");
+
+		getUserInfos(this.eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(UserInfos user) {
+				if(user != null){
+					RequestUtils.bodyToJson(request, pathPrefix + "updateWord", new Handler<JsonObject>() {
+						@Override
+						public void handle(final JsonObject word) {
+							crudService.update(id, word, defaultResponseHandler(request));
+						}
+					});
+				}else{
 					unauthorized(request);
 				}
 			}

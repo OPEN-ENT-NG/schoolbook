@@ -34,7 +34,7 @@ public class RelationController extends ControllerHelper {
 	private final ResponseService responseService;
 	private final AcknowledgeService acknowledgeService;
 	private final SqlCrudService wordCrudService;
-	private enum NotificationType {RESPONSE, ACKNOWLEDGE}
+	private enum NotificationType {RESPONSE, MODIFY_RESPONSE, ACKNOWLEDGE}
 
 	public RelationController() {
 		this.responseService = new ResponseServiceImpl();
@@ -102,12 +102,14 @@ public class RelationController extends ControllerHelper {
 		});
 	}
 
-	@Put("/relation/reply/:id")
+	@Put("/relation/reply/:wordId/:id")
 	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	@ResourceFilter(OwnerOnly.class)
 	public void updateReplyWord(final HttpServerRequest request) {
 		final String responseId = request.params().get("id");
-		if(responseId == null || responseId.trim().isEmpty()){
+		final String wordId = request.params().get("wordId");
+
+		if(responseId == null || responseId.trim().isEmpty() || wordId == null || wordId.trim().isEmpty()){
 			badRequest(request);
 			return;
 		}
@@ -124,7 +126,33 @@ public class RelationController extends ControllerHelper {
 								badRequest(request);
 								return;
 							}
-							responseService.update(responseId, comment, notEmptyResponseHandler(request));
+
+							wordCrudService.retrieve(wordId, new Handler<Either<String, JsonObject>>() {
+								@Override
+								public void handle(Either<String, JsonObject> event) {
+									if (event.isRight()) {
+										final JsonObject word =  event.right().getValue();
+										final String title = word.getString("title");
+										final String owner = word.getString("owner");
+										responseService.update(responseId, comment, new Handler<Either<String, JsonObject>>() {
+											@Override
+											public void handle(Either<String, JsonObject> event) {
+												if (event.isRight()) {
+													sendNotification(request, NotificationType.MODIFY_RESPONSE, user, owner, title, wordId);
+
+													Renders.renderJson(request, event.right().getValue());
+												} else {
+													JsonObject error = new JsonObject()
+															.putString("error", event.left().getValue());
+													Renders.renderJson(request, error, 400);
+												}
+											}
+										});
+									} else {
+										Renders.renderError(request);
+									}
+								}
+							});
 						}
 					});
 				} else {
@@ -196,8 +224,8 @@ public class RelationController extends ControllerHelper {
 
 		final JsonObject params = new JsonObject();
 
-		if (NotificationType.RESPONSE.equals(notificationType)) {
-			notificationName = "response";
+		if (NotificationType.RESPONSE.equals(notificationType) || NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
+			notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
 				params.putString("resourceUri", "/schoolbook#/report/" + resourceId);
 		} else {
 			notificationName = "acknowledge";

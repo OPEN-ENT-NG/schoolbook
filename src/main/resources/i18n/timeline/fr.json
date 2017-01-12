@@ -4,6 +4,7 @@
     "schoolbook.response": "Répondre à un mot",
     "schoolbook.publish": "Envoyer un mot",
     "schoolbook.notify.response.intro": "a répondu au mot",
+    "schoolbook.notify.response.modify.intro": "a modifié sa réponse au mot",
     "schoolbook.notify.response.link": "Accédez au suivi du mot en cliquant",
     "schoolbook.notify.response.link.value": "ici",
     "schoolbook.notify.acknowledge": "a confirmé la lecture du mot",
