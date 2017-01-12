@@ -6,8 +6,6 @@ import org.vertx.java.core.Handler;
 import org.vertx.java.core.json.JsonArray;
 import org.vertx.java.core.json.JsonObject;
 
-import java.util.List;
-
 public interface WordService {
 
 	void publish(final JsonObject word, final UserInfos user, final Handler<Either<String, JsonObject>> handler);
@@ -16,6 +14,6 @@ public interface WordService {
 
 	void listWordByRecipient(String studentId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler);
 
-	void wordReport(Number wordId, final Handler<Either<String, JsonArray>> handler);
+	void wordReport(String wordId, final Handler<Either<String, JsonObject>> handler);
 
 }

@@ -135,33 +135,19 @@ public class SchoolBookController extends ControllerHelper {
 	@SecuredAction(value = "", type = ActionType.RESOURCE)
 	@ResourceFilter(OwnerOnly.class)
 	public void wordReport(final HttpServerRequest request) {
-		final String id = request.params().get("wordId");
-		final Number wordId = parseLong(id);
-
-		if (wordId == null) {
-			badRequest(request);
-			return;
-		}
+		final String wordId = request.params().get("wordId");
 
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
 			@Override
 			public void handle(final UserInfos user) {
 				if (user != null) {
-					wordService.wordReport(wordId, DefaultResponseHandler.arrayResponseHandler(request));
+					wordService.wordReport(wordId, DefaultResponseHandler.defaultResponseHandler(request));
 				} else {
 					log.debug("User not found in session.");
 					unauthorized(request);
 				}
 			}
 		});
-	}
-
-	private Long parseLong(String number) {
-		try {
-			return Long.valueOf(number);
-		} catch (NumberFormatException e) {
-			return null;
-		}
 	}
 
 	private Integer parseInt(String number) {
