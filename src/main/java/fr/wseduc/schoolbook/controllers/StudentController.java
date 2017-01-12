@@ -45,7 +45,7 @@ public class StudentController extends BaseController {
 	}
 
 	@Post("/students/visibles/count")
-	@ApiDoc("Count visible student for given groups.")
+	@ApiDoc("Count visible student for given groups and given users.")
 	@SecuredAction(value = "", type = ActionType.AUTHENTICATED)
 	public void countVisiblesStudent(final HttpServerRequest request) {
 		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
@@ -56,12 +56,18 @@ public class StudentController extends BaseController {
 						@Override
 						public void handle(final JsonObject param) {
 							final JsonArray groupIds = param.getArray("groupIds", new JsonArray());
-							StudentUtils.countStudentMembers(eb, user.getUserId(), groupIds, new Handler<Long>() {
-								@Override
-								public void handle(Long count) {
-									Renders.renderJson(request, new JsonObject().putNumber("countUser", count));
-								}
-							});
+							final JsonArray userIds = param.getArray("userIds", new JsonArray());
+
+							if (groupIds.size() > 0) {
+								StudentUtils.countStudentMembers(eb, user.getUserId(), groupIds, userIds, new Handler<Long>() {
+									@Override
+									public void handle(Long count) {
+										Renders.renderJson(request, new JsonObject().putNumber("countUser", count));
+									}
+								});
+							} else {
+								Renders.renderJson(request, new JsonObject().putNumber("countUser", userIds.size()));
+							}
 						}
 					});
 				} else {
