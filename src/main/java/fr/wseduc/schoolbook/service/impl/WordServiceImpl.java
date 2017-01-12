@@ -77,8 +77,9 @@ public class WordServiceImpl implements WordService {
 		final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
 		final String userRecipientQuery = "INSERT INTO " + schema + "word_user_recipient (word_id, user_id) VALUES (?,?)";
 
-		for (int i=0;i<users.size();i++) {
-			final JsonObject joUser =  users.<JsonObject>get(i);
+		for (Object user : users) {
+			if (!(user instanceof JsonObject)) continue;
+			final JsonObject joUser =  (JsonObject) user;
 			JsonArray mergeUserValues = new JsonArray();
 			JsonArray userRecipientValues = new JsonArray();
 			mergeUserValues.addString(joUser.getString("id")).addString(joUser.getString("name"));
@@ -138,6 +139,7 @@ public class WordServiceImpl implements WordService {
 		sql.prepared(query, values, SqlResult.validResultHandler(handler, "responses", "acknowledgments"));
 	}
 
+	@Override
 	public void wordReport(final String wordId, final Handler<Either<String, JsonObject>> handler) {
 		final String query = "SELECT u.id as student_id, u.user_name as student_name, r.responses, a.acknowledgments " +
 				"FROM " + schema + "word AS w " +
