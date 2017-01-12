@@ -80,6 +80,9 @@
 	"yes": "Oui",
 	"no": "Non",
 	"correct": "Corriger",
+	"word.students": "élève(s)",
+	"word.read": "Lu pour",
+	"word.report": "Accéder au suivi",
 
 	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataires. Ces élèves auront un droit de lecture sur le mot"
 
