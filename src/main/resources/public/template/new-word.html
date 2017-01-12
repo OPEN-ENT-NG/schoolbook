@@ -1,116 +1,108 @@
-<div class="row">
+<wizard on-cancel="cancelNewWord()" on-finish="saveNewWord(word)">
 
-    <form>
-        <article class="row">
-            <section class="vertical three cell">
-                <nav class="vertical">
-                    <ul>
-                        <li >
-                            <a ng-class="{selected: step===1}"><i18n>word.content</i18n></a>
-                        </li>
-                        <li>
-                            <a ng-class="{selected: step===2}"><i18n>word.recipient</i18n></a>
-                        </li>
-                        <li>
-                            <a ng-class="{selected: step===3}"><i18n>word.parameter</i18n></a>
-                        </li>
-                        <li>
-                            <a ng-class="{selected: false}"><i18n>word.share</i18n></a>
-                        </li>
-                        <li>
-                            <a ng-class="{selected: step===4}"><i18n>word.resume</i18n></a>
-                        </li>
-                    </ul>
-                </nav>
-            </section>
-            <section class=" nine cell">
-                <div ng-if="step == 1">
-
-                    <h1><i18n>word.content.title</i18n></h1>
-                    <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" required class="twelve cell" />
-                    <editor ng-model="word.text"></editor>
-
-                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="!word.title || !word.text">
-                        <i18n>next</i18n>
-                    </button>
+    <step next-condition="word.title && word.text ? true : false">
+        <h1><i18n>word.content</i18n></h1>
+        <h2><i18n>word.content.title</i18n></h2>
+        <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
+        <editor ng-model="word.text"></editor>
+    </step>
+    
+    <step on-next="countStudents(word)" next-condition="selectedGroups.length > 0 || selectedUsers.length > 0 ? true : false">
+        <h1><i18n>word.recipient</i18n></h1>
+        <h2><i18n>word.recipient.title</i18n></h2>
+        <p class="info tuto">
+            <i18n>tuto.recipient</i18n>
+        </p>
+        <autocomplete
+        options="visibleGroupUser.groupOrUsers.all"
+        ng-change="selectGroupOrUserItem(selectedItem)"
+        ng-model="selectedItem"></autocomplete>
+        <div class="row">
+            <div class="six cell">
+                <h4><i18n>word.add.groups</i18n></h4>
+                <div class="row" data-ng-repeat="group in selectedGroups">
+                    <div class="one cell">&nbsp;</div>
+                    <div class="one cell" data-ng-click="removeGroupOrUserItem(group)"><i class="close"></i></div>
+                    <div class="one cell">&nbsp;</div>
+                    <div class="nine cell">[[group.name]]</div>
                 </div>
-                <div ng-if="step == 2">
-                    <h1><i18n>word.recipient.title</i18n></h1>
-                    <p class="info tuto">
-                        <i18n>tuto.recipient</i18n>
-                    </p>
-                    <autocomplete
-                            options="visibleGroupUser.groupOrUsers.all"
-                            ng-change="selectGroupOrUserItem(selectedItem)"
-                            ng-model="selectedItem">
-                    </autocomplete>
-                    <div class="row">
-                        <div class="six cell">
-                            <h4><i18n>word.add.groups</i18n></h4>
-                            <div class="row" data-ng-repeat="group in selectedGroups">
-                                <div class="one cell">&nbsp;</div>
-                                <div class="one cell" data-ng-click="removeGroupOrUserItem(group)"><i class="close"></i></div>
-                                <div class="one cell">&nbsp;</div>
-                                <div class="nine cell">[[group.name]]</div>
-                            </div>
-                            <div class="row" data-ng-if="selectedGroups.length === 0">
-                                <i18n>word.add.groups.empty</i18n>
-                            </div>
-                        </div>
-                        <div class="six cell">
-                            <h4><i18n>word.add.users</i18n></h4>
-                            <div class="row" data-ng-repeat="user in selectedUsers">
-                                <div class="one cell">&nbsp;</div>
-                                <div class="one cell" data-ng-click="removeGroupOrUserItem(user)"><i class="close"></i></div>
-                                <div class="one cell">&nbsp;</div>
-                                <div class="nine cell">[[user.name]]</div>
-                            </div>
-                            <div class="row" data-ng-if="selectedUsers.length === 0">
-                                <i18n>word.add.users.empty</i18n>
-                            </div>
-                        </div>
-                    </div>
-                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="selectedGroups.length === 0 && selectedUsers.length === 0">
-                        <i18n>next</i18n>
-                    </button>
-                    <button type="button" class="right-magnet" ng-click="previousStep()" >
-                        <i18n>previous</i18n>
-                    </button>
+                <div class="row" data-ng-if="selectedGroups.length === 0">
+                    <i18n>word.add.groups.empty</i18n>
                 </div>
-                <div ng-if="step == 3">
-                    <h1><i18n>word.parameter.title</i18n></h1>
-                    <h2 class="text"><i18n>word.add.ack</i18n></h2>
-                    <input type="radio" ng-model="word.acknowledgment" ng-value=true ><i18n>yes</i18n><br>
-                    <input type="radio" ng-model="word.acknowledgment" ng-value=false checked><i18n>no</i18n><br>
-
-                    <h2 class="text"><i18n>word.add.reply</i18n></h2>
-                    <input type="radio" ng-model="word.reply" ng-value=true ><i18n>yes</i18n><br>
-                    <input type="radio" ng-model="word.reply" ng-value=false checked><i18n>no</i18n><br>
-
-                    <h2 class="text"><i18n>word.add.category</i18n></h2>
-                    <input ng-model="word.category" checked><i18n></i18n><br>
-                    <button type="button" class="right-magnet" ng-click="nextStep()" ng-disabled="word.acknowledgment === undefined || word.reply === undefined || !word.category">
-                        <i18n>next</i18n>
-                    </button>
-                    <button type="button" class="right-magnet" ng-click="previousStep()" >
-                        <i18n>previous</i18n>
-                    </button>
+            </div>
+            <div class="six cell">
+                <h4><i18n>word.add.users</i18n></h4>
+                <div class="row" data-ng-repeat="user in selectedUsers">
+                    <div class="one cell">&nbsp;</div>
+                    <div class="one cell" data-ng-click="removeGroupOrUserItem(user)"><i class="close"></i></div>
+                    <div class="one cell">&nbsp;</div>
+                    <div class="nine cell">[[user.name]]</div>
                 </div>
-                <div ng-if="step == 4">
-                    <h1><i18n>word.resume.title</i18n></h1>
-                    <h2>[[word.title]]</h2>
-                    <p>
-                        [[extractText(word.text)]]
-                    </p>
-                    <button type="button" class="right-magnet" ng-click="saveNewWord(word)" >
-                        <i18n>send</i18n></button>
-                    <button type="button" class="right-magnet" ng-click="previousStep()" >
-                        <i18n>previous</i18n></button>
+                <div class="row" data-ng-if="selectedUsers.length === 0">
+                    <i18n>word.add.users.empty</i18n>
                 </div>
-                <button type="button" class="right-magnet" ng-click="cancelNewWord()">
-                    <i18n>cancel</i18n> </button>
-            </section>
-        </article>
-    </form>
+            </div>
+        </div>
+    </step>
 
-</div>
+    <step next-condition="word.reply != undefined && word.category ? true : false">
+        <h1><i18n>word.parameter</i18n></h1>
+        <h2><i18n>word.parameter.title</i18n></h2>
+        <h2 class="text"><i18n>word.add.reply</i18n></h2>
+        <div ng-init="word.reply=false">
+            <input type="radio" ng-model="word.reply" ng-value=true ><i18n>yes</i18n><br>
+            <input type="radio" ng-model="word.reply" ng-value=false ><i18n>no</i18n><br>
+        </div>
+        <h2 class="text"><i18n>word.add.category</i18n></h2>
+
+        <div class="row" ng-init="word.category='various'">
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'various'" />
+                <i class="various"></i>
+                <i18n>word.parameter.category.various</i18n>
+            </label>
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'outing'" />
+                <i class="outing"></i>
+                <i18n>word.parameter.category.outing</i18n>
+            </label>
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'canteen'" />
+                <i class="canteen"></i>
+                <i18n>word.parameter.category.canteen</i18n>
+            </label>
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'leisure'" />
+                <i class="leisure"></i>
+                <i18n>word.parameter.category.leisure</i18n>
+            </label>
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'event'" />
+                <i class="event"></i>
+                <i18n>word.parameter.category.event</i18n>
+            </label>
+            <label>
+                <input type="radio" ng-model="word.category" ng-value="'last-minute'" />
+                <i class="last-minute"></i>
+                <i18n>word.parameter.category.last-minute</i18n>
+            </label>
+        </div>
+    </step>
+
+    <step>
+        <h1><i18n>word.resume</i18n></h1>
+        <h2><i18n>word.resume.title</i18n></h2>
+        <i class="[[word.category]]"></i>
+        <h3>[[word.title]]</h3>
+        <div bind-html="word.text"></div>
+        <div class="row">
+            <label><i18n>Réponse des parents :</i18n></label>
+            <label ng-if="word.reply"><i18n>yes</i18n></label>
+            <label ng-if="!word.reply"><i18n>no</i18n></label>
+        </div> 
+        <div class="row">
+        <label><i18n>Nombre d'élèves concernés :</i18n></label>
+            <label>[[word.count]]</label>
+        </div> 
+    </step>
+</wizard>

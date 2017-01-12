@@ -94,6 +94,26 @@ export abstract class Word extends Model{
     }
 }
 
+export class NewWord extends Model{
+
+    constructor(data: any){
+        super(data)
+    }
+
+    save(): Promise<Boolean> {
+        return new Promise((resolve, reject) => {
+            http().postJson('/schoolbook/word', this).done((data) => {
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }
+
+
+}
+
 export class OwnerWord extends Word {
     total: number;
     respNumber: number;
@@ -105,17 +125,6 @@ export class OwnerWord extends Word {
         delete data.resp_number;
         delete data.ack_number;
         super(data);
-    }
-    
-    save(): Promise<Boolean> {
-        return new Promise((resolve, reject) => {
-            http().postJson('/schoolbook/word', this).done((data) => {
-                resolve(true);
-            }).error((e) => {
-                parseAndNotifyError(e);
-                reject();
-            });
-        });
     }
 }
 
@@ -145,6 +154,11 @@ export class SchoolBook extends Model{
         super();
         this.eof=false;
         this.collection(Word);
+    }
+
+    clearWords(){
+        this.eof=false;
+        this.words.removeAll();
     }
 
     loadWordsOwner(content: any){
