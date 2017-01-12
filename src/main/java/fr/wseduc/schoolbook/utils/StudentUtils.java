@@ -41,23 +41,39 @@ public final class StudentUtils {
 		findVisibleUsers(eb, userId, true, customReturn, params, handler);
 	}
 
-	public static void countStudentMembers(final EventBus eb, final String userId, final JsonArray groupIds, final Handler<Long> handler) {
-		final String customReturn =
-				"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
-						"WHERE s.id IN {groupIds} " +
-						"RETURN DISTINCT count(visibles) as countUser ";
-		final JsonObject params = new JsonObject().putString("profileName", profile).putArray("groupIds", groupIds);
-		findVisibleUsers(eb, userId, true, customReturn, params, new Handler<JsonArray>() {
-			@Override
-			public void handle(JsonArray event) {
-				Long result = 0L;
-				if (event.size() == 1) {
-					result = event.<JsonObject>get(0).getLong("countUser");
-				}
+	public static void countStudentMembers(final EventBus eb, final String userId, final JsonArray groupIds, final JsonArray userIds, final Handler<Long> handler) {
+		if (groupIds != null && groupIds.size() > 0) {
+			String whereQuery = "WHERE s.id IN {groupIds}";
+			final JsonObject params = new JsonObject().putString("profileName", profile).putArray("groupIds", groupIds);
 
-				handler.handle(result);
+			final int countUserId;
+
+			if (userIds != null && userIds.size() > 0) {
+				whereQuery += " AND NOT(visibles.id IN {userIds})";
+				params.putArray("userIds", userIds);
+				countUserId = userIds.size();
+			} else {
+				countUserId = 0;
 			}
-		});
+			final String customReturn =
+					"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
+							whereQuery +
+							"RETURN DISTINCT count(visibles) as countUser ";
+
+			findVisibleUsers(eb, userId, true, customReturn, params, new Handler<JsonArray>() {
+				@Override
+				public void handle(JsonArray event) {
+					Long result = 0L;
+					if (event.size() == 1) {
+						result = countUserId + event.<JsonObject>get(0).getLong("countUser");
+					}
+
+					handler.handle(result);
+				}
+			});
+		} else {
+			handler.handle(0L);
+		}
 	}
 
 	public static void findVisibleStudentGroupAndUser(final EventBus eb, final HttpServerRequest request, final String userId, final Handler<JsonObject> handler) {
