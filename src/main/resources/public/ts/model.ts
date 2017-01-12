@@ -92,17 +92,82 @@ export abstract class Word extends Model{
         delete data.sending_date;
         super(data);
     }
-}
-
-export class NewWord extends Model{
-
-    constructor(data: any){
-        super(data)
-    }
 
     save(): Promise<Boolean> {
+        if (this.id) {
+            return new Promise((resolve, reject) => {
+                http().put('/schoolbook/word/' + this.id, this.toJSON()).done((data) => {
+                    resolve(true);
+                }).error((e) => {
+                    parseAndNotifyError(e);
+                    reject();
+                });
+            });
+        }
+    }
+
+    toJSON() {
+        return {
+            title: this.title,
+            text: this.text
+        };
+    }
+}
+
+export class NewWord extends Word {
+    selectedGroups : GroupOrUser[];
+    selectedUsers: GroupOrUser[];
+    count: number;
+
+    constructor(){
+        super({});
+        this.reply = false;
+        this.category = "various";
+        this.selectedGroups = [];
+        this.selectedUsers = [];
+    }
+
+    countOfStudents() {
+        let content= {
+            groupIds: [],
+            userIds: []
+        };
+        this.selectedUsers.forEach((user) => {
+            content.userIds.push(user.id);
+        });
+        this.selectedGroups.forEach((group) => {
+            content.groupIds.push(group.id);
+        });
+        http().postJson('/schoolbook/students/visibles/count', content).done((data) => {
+            this.count = data.countUser;
+        });
+    }
+
+    selectGroupOrUserItem(selected:GroupOrUser) {
+        if (selected.type == 'group') {
+            this.selectedGroups.push(selected);
+        } else {
+           this.selectedUsers.push(selected);
+        }
+    }
+
+    removeGroupOrUserItem(selected:GroupOrUser) {
+        if (selected.type == 'group') {
+            var index = this.selectedGroups.indexOf(selected);
+            if (index !== -1) {
+                this.selectedGroups.splice(index, 1);
+            }
+        } else {
+            var index = this.selectedUsers.indexOf(selected);
+            if (index !== -1) {
+                this.selectedUsers.splice(index, 1);
+            }
+        }
+    }
+
+    create(): Promise<Boolean> {
         return new Promise((resolve, reject) => {
-            http().postJson('/schoolbook/word', this).done((data) => {
+            http().postJson('/schoolbook/word', this.toJSON()).done((data) => {
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
@@ -111,7 +176,24 @@ export class NewWord extends Model{
         });
     }
 
+    toJSON() {
+        return {
+            title: this.title,
+            text: this.text,
+            sendingDate: this.sendingDate,
+            reply: this.reply,
+            category: this.category,
+            userList: this.cleanGroupOrUser(this.selectedUsers),
+            groupList: this.cleanGroupOrUser(this.selectedGroups)
+        };
+    }
 
+    private cleanGroupOrUser(list) {
+        _.forEach(list, function(item) {
+            delete item.type;
+        });
+        return list;
+    }
 }
 
 export class OwnerWord extends Word {
@@ -150,24 +232,26 @@ export class SchoolBook extends Model{
     words: Collection<Word>;
     eof: boolean;
     loading: boolean;
+    page: number;
 
     constructor(){
         super();
-        this.eof=false;
-        this.loading=false;
         this.collection(Word);
+        this.clearWords();
     }
 
     clearWords(){
         this.eof=false;
         this.loading=false;
+        this.page = 0;
         this.words.removeAll();
     }
 
-    loadWordsOwner(content: any){
+    loadWordsOwner(){
         if(this.eof || this.loading)
             return;
         this.loading = true;
+        let content = {"page" : this.page};
         http().postJson("/schoolbook/list", content).done((words) => {
             if(words.length == 0){
                 this.eof=true;
@@ -177,26 +261,28 @@ export class SchoolBook extends Model{
                 })
             }
             this.loading = false;
+            this.page++;
         })
     }
 
-    loadWordsUser(page: number, studentId: string){
+    loadWordsUser(studentId: string){
         if(this.eof || this.loading)
             return;
         this.loading = true;
-        http().get("/schoolbook/list/"+page+"/"+studentId).done((words) => {
+        http().get("/schoolbook/list/"+this.page+"/"+studentId).done((words) => {
             if(words.length == 0){
                 this.eof=true;
             }else{
                 words.forEach((word) => {
                     if(!word.responses)
-                        word.responses=[]
+                        word.responses=[];
                     if(!word.acknowledgments)
-                        word.acknowledgments=[]
+                        word.acknowledgments=[];
                     this.words.push(new UserWord(word));
                 })
             }
             this.loading = false;
+            this.page++;
         })
     }
 }
