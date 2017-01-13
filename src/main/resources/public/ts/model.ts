@@ -52,14 +52,12 @@ export class VisibleGroupUser extends Model {
 
 export class Response extends Model {
     id: number;
-    parentId: string;
+    owner: string;
     parentName: string;
     comment: string;
 
     constructor(data: any){
-        data.parentId = data.parent_id;
         data.parentName = data.parent_name;
-        delete data.parent_id;
         delete data.parent_name;
         super(data);        
     }
@@ -67,13 +65,11 @@ export class Response extends Model {
 
 export class Acknowledgment extends Model {
     id: number;
-    parentId: string;
+    owner: string;
     parentName: string;
 
     constructor(data: any){
-        data.parentId = data.parent_id;
         data.parentName = data.parent_name;
-        delete data.parent_id;
         delete data.parent_name;
         super(data);
     }
@@ -91,26 +87,6 @@ export abstract class Word extends Model{
         data.sendingDate = data.sending_date;
         delete data.sending_date;
         super(data);
-    }
-
-    save(): Promise<Boolean> {
-        if (this.id) {
-            return new Promise((resolve, reject) => {
-                http().put('/schoolbook/word/' + this.id, this.toJSON()).done((data) => {
-                    resolve(true);
-                }).error((e) => {
-                    parseAndNotifyError(e);
-                    reject();
-                });
-            });
-        }
-    }
-
-    toJSON() {
-        return {
-            title: this.title,
-            text: this.text
-        };
     }
 }
 
@@ -208,6 +184,26 @@ export class OwnerWord extends Word {
         delete data.ack_number;
         super(data);
     }
+
+    save(): Promise<Boolean> {
+        if (this.id) {
+            return new Promise((resolve, reject) => {
+                http().put('/schoolbook/word/' + this.id, this.toJSON()).done((data) => {
+                    resolve(true);
+                }).error((e) => {
+                    parseAndNotifyError(e);
+                    reject();
+                });
+            });
+        }
+    }
+
+    toJSON() {
+        return {
+            title: this.title,
+            text: this.text
+        };
+    }
 }
 
 export class UserWord extends Word {
@@ -222,10 +218,29 @@ export class UserWord extends Word {
         delete data.owner_name;
         super(data);
         this.collection(Response);
-        this.responses.load(data.responses)
+        this.responses.load((data.responses) ? data.responses : []);
         this.collection(Acknowledgment);
-        this.acknowledgments.load(data.acknowledgments)
+        this.acknowledgments.load((data.acknowledgments) ? data.acknowledgments : []);
     }
+}
+
+export class Report extends Model {
+    word: OwnerWord;
+    userWords: Collection<UserWord>;
+
+    constructor(wordId){
+        super();
+        this.collection(UserWord);
+        this.loadReport(wordId);
+    }
+
+    loadReport(wordId){
+        http().get("/schoolbook/report/"+wordId).done((data) => {
+            this.word = new OwnerWord(data.word);
+            this.userWords.load(data.report);
+        })
+    }
+    
 }
 
 export class SchoolBook extends Model{
@@ -273,13 +288,9 @@ export class SchoolBook extends Model{
             if(words.length == 0){
                 this.eof=true;
             }else{
-                words.forEach((word) => {
-                    if(!word.responses)
-                        word.responses=[];
-                    if(!word.acknowledgments)
-                        word.acknowledgments=[];
+               words.forEach((word) => {
                     this.words.push(new UserWord(word));
-                })
+                });
             }
             this.loading = false;
             this.page++;

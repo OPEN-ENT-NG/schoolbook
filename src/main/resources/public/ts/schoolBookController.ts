@@ -1,5 +1,5 @@
 import { notify, idiom as lang, template, routes, model, ng } from 'entcore/entcore';
-import { schoolBook, Word, NewWord, VisibleGroupUser } from './model';
+import { schoolBook, Word, NewWord, VisibleGroupUser, Report } from './model';
 import { $ } from "entcore/libs/jquery/jquery";
 import { moment } from 'entcore/libs/moment/moment';
 import { _ } from 'entcore/libs/underscore/underscore';
@@ -72,6 +72,11 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				}
 			})
 		};
+
+		$scope.initReport = function(id) {
+			$scope.report = new Report(id);
+			console.log($scope.report);
+		}
 
 		$scope.previousStep= function(){
 			if($scope.step > 1)

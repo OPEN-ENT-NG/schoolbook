@@ -141,7 +141,7 @@ public class WordServiceImpl implements WordService {
 
 	@Override
 	public void wordReport(final String wordId, final Handler<Either<String, JsonObject>> handler) {
-		final String query = "SELECT u.id as student_id, u.user_name as student_name, r.responses, a.acknowledgments " +
+		final String query = "SELECT u.id as owner, u.user_name as owner_name, r.responses, a.acknowledgments " +
 				"FROM " + schema + "word AS w " +
 				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
 				" INNER JOIN " + schema + "users AS u ON u.id = wur.user_id " +
