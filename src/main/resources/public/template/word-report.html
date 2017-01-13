@@ -1,0 +1,47 @@
+<div class="row" ng-init="report.view='ack'">
+	<h2><i18n>Suivi du mot :</i18n> [[report.word.title]]	</h2>
+</div>
+<section class="twelve cell tabs row">
+<div>
+	<header class="six cell" ng-class="{selected: report.view === 'ack', twelve: !report.word.reply}" ng-click="report.view='ack'">
+		<span>
+			<i class=""></i><i18n>Lu pour</i18n> [[report.word.ackNumber]]/[[report.word.total]]
+		</span>
+	</header>
+	<header  class="six cell" ng-class="{selected: report.view === 'resp'}" ng-click="report.view='resp'" ng-if="report.word.reply">
+		<span>
+			<i class=""></i><i18n>Reponse</i18n> [[report.word.respNumber]]
+		</span>
+	</header>
+	<section>
+		<div ng-if="report.view === 'ack'">
+			<div class="row">
+				<div class="six cell">
+					<h4><i18n>LU : </i18n>[[report.word.ackNumber]]/[[report.word.total]]</h4>
+					<div class="row" ng-repeat="ack in report.userWords.all | filter: ackFilter">
+						<article>
+							[[ack.ownerName]]
+
+						</article>
+					</div>
+
+				</div>
+				<div class="six cell">
+					<h4><i18n>NON LU : </i18n>[[report.word.total-report.word.ackNumber]]/[[report.word.total]]</h4>
+					<div class="row" ng-repeat="notAck in report.userWords.all | filter: !ackFilter">
+						<article>
+							<img class="one cell" src="/userbook/avatar/[[notAck.owner]]?thumbnail=48x48">
+							<label class="red">[[notAck.ownerName]]</label>
+						</article>
+					</div>
+
+				</div>
+			</div>
+			
+		</div>
+		<div ng-if="report.view === 'resp'">
+			<h2>response</h2>
+		</div>
+		
+	</section>
+</section>

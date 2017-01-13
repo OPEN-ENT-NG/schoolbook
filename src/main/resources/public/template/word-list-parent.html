@@ -1,0 +1,115 @@
+<div ng-if="!words || words.length() == 0">
+
+    <div class="info ">
+        <h2><i18n>schoolbook.other.noWord</i18n></h2>
+    </div>
+
+</div>
+<div class="widget logbook-widget">
+    <div class="logbook-child" ng-if="children.length === 1">
+        <div class="avatar selected">
+            <figure>
+                <img ng-src="/userbook/avatar/[[selectedChild.id]]?thumbnail=100x100"/>
+            </figure>
+            <div>
+                <span>[[selectChild.displayName]]</span>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="logbook-children" ng-if="children.length > 1">
+        <ul>
+            <li class="avatar"
+            ng-repeat="student in children"
+            ng-click="selectChild(student)"
+            ng-class="{'selected': selectedChild.id === student.id }" >
+
+            <figure>
+               <img ng-src="/userbook/avatar/[[student.id]]?thumbnail=100x100"/>
+           </figure>
+           <div>
+               <span>[[student.displayName]]</span>
+           </div>
+       </li>
+   </ul>
+</div>
+</div>
+<div ng-repeat="word in words.all" bottom-scroll="loadWordsRelative()">
+    <div class="row">
+        <article class=" two cell">
+            <section class="">
+                <div class="">
+                    <img ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
+                </div>
+                [[word.ownerName]]
+                <span class="">[[formatDate(word.sendingDate)]]</span>
+                <p>
+                </p>
+            </section>
+        </article>
+        <article class=" ten cell">
+            <section>
+                <div class=" line" >
+                    <h2 ng-click="openCloseContent(word)" >[[word.title]]</h2>
+                    <div ng-if="word.slided" class="content-block">
+                        <div bind-html="word.text"></div>
+                        <div class="height-one">
+                            <button class="right-magnet" ng-if="!word.containsAck()" ng-click="word.saveAck(selectedChild.id)"><i18n>word.acknowledge</i18n></button>
+                            <button class="right-magnet" ng-if="word.reply && !word.containsResp()" ng-click="word.showInput = true; openCloseContent(word.responses)"><i18n>word.reply</i18n></button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class=" twelve-mobile cell comment"  ng-if="word.reply" >
+                    <label ng-click="openCloseContent(word.responses)"> 
+                        <i18n>word.replies</i18n> ([[word.responses.length()]])
+                    </label>
+                </div>
+                <div class="right-magnet cell comment">
+                    <div ng-if="word.acknowledgments.isEmpty()"><i18n>word.acknowledgment.need</i18n></div>
+                    <div ng-if="!word.acknowledgments.isEmpty()"> <i18n>word.acknowledgment.users</i18n>
+                        <label ng-repeat="acks in word.acknowledgments.all">
+                            [[acks.parentName]]
+                        </label>
+                    </div>
+                </div>
+                <div ng-if="word.showInput">
+                    <textarea ng-model="userResponse.comment" ng-init="userResponse = word.userResponse">
+
+                    </textarea>
+                    <button class="right-magnet" 
+                    ng-if = "!word.responseEdit"
+                    ng-disabled="!userResponse.comment" 
+                    ng-click="word.saveResp(selectedChild.id)" >
+                    <i18n>send</i18n>
+                </button>
+                <button class="right-magnet" 
+                ng-if = "word.responseEdit"
+                ng-disabled="!word.userResponse" 
+                ng-click="word.editResp(userResponse.comment)" >
+                <i18n>edit</i18n>
+                </button>
+            <button class="right-magnet" ng-click="word.showInput=false"><i18n>cancel</i18n></button>
+
+
+        </div>
+        <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
+            <article ng-repeat="response in word.responses.all">
+                <div class="row">
+                    <img class="one cell"ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
+                    <h2>[[response.parentName]]</h2>
+                    <p>[[response.comment]]</p> 
+                </div>
+                <div class="right-magnet cell comment" ng-if="response.owner === userId">
+                    <label ng-click="word.showInput=true; word.responseEdit=true"><i18n>edit</i18n></label>
+                </div>
+
+
+            </article>
+        </div>
+
+    </section>
+</article>
+</div>
+</div>

@@ -9,7 +9,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 	function ($scope, route, model) {
 
 		$scope.words = schoolBook.words;
-
+		$scope.userId = model.me.userId;
 		template.open('main', 'word-list');
 		template.open('userView', '');
 
@@ -29,14 +29,18 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		let getChildren = function(){
 			http().get('directory/user/'+model.me.userId).done((data) => {
 				$scope.children = data.children;
-				$scope.selectChild = $scope.children[0];
-				schoolBook.loadWordsUser($scope.selectChild.id);
-
+				$scope.selectChild($scope.children[0]);
 			})
 		};
 
+		$scope.selectChild= function(child){
+			$scope.selectedChild = child;
+			schoolBook.clearWords();
+			schoolBook.loadWordsUser($scope.selectedChild.id);
+		}
+
 		$scope.loadWordsRelative = function(){
-			schoolBook.loadWordsUser($scope.selectChild.id);
+			schoolBook.loadWordsUser($scope.selectedChild.id);
 		};
 
 		$scope.loadWordsOwner = function(){
@@ -75,18 +79,23 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 
 		$scope.initReport = function(id) {
 			$scope.report = new Report(id);
-			console.log($scope.report);
+			template.open('userView', 'word-report');
 		}
 
-		$scope.previousStep= function(){
-			if($scope.step > 1)
-				$scope.step--;
-		};
+		$scope.createEditResponse= function(word, action){
+			if(action === 'save')
+				word.saveResp(word.userResponse, $scope.selectedChild.id);
+			if(action === 'edit')
+				word.editResp(word.userResponse);
+		}
 
-		$scope.nextStep = function(){
-			if($scope.step < 4)
-				$scope.step++;
-		};
+		
+
+		$scope.ackFilter = function(report){
+			if(report.acknowledgments.length() > 0)
+				return true;
+			return false;
+		}
 
 		$scope.cancelNewWord = function(){
 			this.newWord = new NewWord();
@@ -104,6 +113,6 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				$scope.loadTemplate();
 			});
 		}
-	}
+
 ]);
 

@@ -123,7 +123,7 @@ export class NewWord extends Word {
         if (selected.type == 'group') {
             this.selectedGroups.push(selected);
         } else {
-           this.selectedUsers.push(selected);
+            this.selectedUsers.push(selected);
         }
     }
 
@@ -211,17 +211,105 @@ export class UserWord extends Word {
     ownerName: string;
     responses: Collection<Response>;
     acknowledgments: Collection<Acknowledgment>;
-
+    userResponse: Response;
 
     constructor(data: any) {
         data.ownerName = data.owner_name
         delete data.owner_name;
         super(data);
+        this.userResponse = new Response({});
         this.collection(Response);
         this.responses.load((data.responses) ? data.responses : []);
         this.collection(Acknowledgment);
         this.acknowledgments.load((data.acknowledgments) ? data.acknowledgments : []);
     }
+
+    containsResp(): boolean{
+        let r = this.responses.find((resp) => {
+            if(resp.owner === model.me.userId)
+                return true;
+            return false;
+        })
+        if(r){
+            this.userResponse = r;
+            return true;
+        }
+        return false;
+    }
+
+    containsAck(): boolean{
+        let a = this.acknowledgments.find((ack) => {
+            if(ack.owner === model.me.userId)
+                return true;
+            return false;
+        })
+        if(a)
+            return true;
+        return false;
+    }
+
+    respToJson(comment:string, studentId: string){
+        return{
+            text: comment,
+            studentId: studentId
+        }
+    }
+
+    addNewRespons(id: number){
+        this.userResponse.id = id;
+        this.userResponse.owner = model.me.userId;
+        this.userResponse.parentName = model.me.username;
+        this.responses.push(this.userResponse);
+    }
+
+    addNewAck(id: number){
+        let ack = new Acknowledgment({});
+        ack.id = id;
+        ack.owner = model.me.userId;
+        ack.parentName = model.me.username;
+        this.acknowledgments.push(ack);
+    }
+
+    saveResp(studentId: string): Promise<Boolean>{
+        return new Promise((resolve, reject) => {
+            http().postJson('/schoolbook/relation/reply/'+this.id, this.respToJson(this.userResponse.comment, studentId)).done((data) => {
+                this.addNewRespons(data.response_id);
+                if(data.acknowledgment_id != undefined){
+                    this.addNewAck(data.acknowledgment_id);
+                }
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }
+
+    editResp(comment: string): Promise<Boolean>{
+        return new Promise((resolve, reject) => {
+            http().putJson('schoolbook/relation/reply/'+this.id+'/'+this.userResponse.id, this.respToJson(comment, null)).done((data) => {
+                this.userResponse.comment=comment;    
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }
+
+    saveAck(studentId: string): Promise<Boolean>{
+        return new Promise((resolve, reject) => {
+            http().post('/schoolbook/relation/acknowledge/'+this.id+'/'+studentId).done((data) => {
+                this.addNewAck(data.acknowledgment_id);
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }
+
+
 }
 
 export class Report extends Model {
