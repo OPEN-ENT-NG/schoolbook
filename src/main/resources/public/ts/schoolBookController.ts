@@ -113,6 +113,6 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				$scope.loadTemplate();
 			});
 		}
-
+	}
 ]);
 

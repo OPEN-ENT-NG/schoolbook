@@ -248,6 +248,12 @@ export class UserWord extends Word {
         return false;
     }
 
+    getUserResponse(): string{
+        if(!this.userResponse.comment)
+            this.containsResp();
+        return this.userResponse.comment;
+    }
+
     respToJson(comment:string, studentId: string){
         return{
             text: comment,
@@ -255,10 +261,11 @@ export class UserWord extends Word {
         }
     }
 
-    addNewRespons(id: number){
+    addNewRespons(id: number, comment: string){
         this.userResponse.id = id;
         this.userResponse.owner = model.me.userId;
         this.userResponse.parentName = model.me.username;
+        this.userResponse.comment = comment;
         this.responses.push(this.userResponse);
     }
 
@@ -270,10 +277,10 @@ export class UserWord extends Word {
         this.acknowledgments.push(ack);
     }
 
-    saveResp(studentId: string): Promise<Boolean>{
+    saveResp(studentId: string, comment: string): Promise<Boolean>{
         return new Promise((resolve, reject) => {
-            http().postJson('/schoolbook/relation/reply/'+this.id, this.respToJson(this.userResponse.comment, studentId)).done((data) => {
-                this.addNewRespons(data.response_id);
+            http().postJson('/schoolbook/relation/reply/'+this.id, this.respToJson(comment, studentId)).done((data) => {
+                this.addNewRespons(data.response_id, comment);
                 if(data.acknowledgment_id != undefined){
                     this.addNewAck(data.acknowledgment_id);
                 }
@@ -285,10 +292,11 @@ export class UserWord extends Word {
         });
     }
 
-    editResp(comment: string): Promise<Boolean>{
+    editResp(comment: string, callback?: Function): Promise<Boolean>{
         return new Promise((resolve, reject) => {
             http().putJson('schoolbook/relation/reply/'+this.id+'/'+this.userResponse.id, this.respToJson(comment, null)).done((data) => {
-                this.userResponse.comment=comment;    
+                this.userResponse.comment=comment; 
+                callback()   
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
@@ -376,7 +384,7 @@ export class SchoolBook extends Model{
             if(words.length == 0){
                 this.eof=true;
             }else{
-               words.forEach((word) => {
+                words.forEach((word) => {
                     this.words.push(new UserWord(word));
                 });
             }

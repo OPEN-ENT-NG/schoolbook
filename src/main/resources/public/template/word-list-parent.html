@@ -26,13 +26,13 @@
             ng-class="{'selected': selectedChild.id === student.id }" >
 
             <figure>
-               <img ng-src="/userbook/avatar/[[student.id]]?thumbnail=100x100"/>
-           </figure>
-           <div>
-               <span>[[student.displayName]]</span>
-           </div>
-       </li>
-   </ul>
+             <img ng-src="/userbook/avatar/[[student.id]]?thumbnail=100x100"/>
+         </figure>
+         <div>
+             <span>[[student.displayName]]</span>
+         </div>
+     </li>
+ </ul>
 </div>
 </div>
 <div ng-repeat="word in words.all" bottom-scroll="loadWordsRelative()">
@@ -62,7 +62,7 @@
 
                 </div>
                 <div class=" twelve-mobile cell comment"  ng-if="word.reply" >
-                    <label ng-click="openCloseContent(word.responses)"> 
+                    <label ng-click="openCloseContent(word.responses); word.showInput=false"> 
                         <i18n>word.replies</i18n> ([[word.responses.length()]])
                     </label>
                 </div>
@@ -75,21 +75,21 @@
                     </div>
                 </div>
                 <div ng-if="word.showInput">
-                    <textarea ng-model="userResponse.comment" ng-init="userResponse = word.userResponse">
+                    <textarea ng-model="userResponse.comment" ng-init = "userResponse.comment = word.getUserResponse()">
 
                     </textarea>
                     <button class="right-magnet" 
                     ng-if = "!word.responseEdit"
                     ng-disabled="!userResponse.comment" 
-                    ng-click="word.saveResp(selectedChild.id)" >
+                    ng-click="word.saveResp(selectedChild.id, userResponse.comment); word.showInput=false" >
                     <i18n>send</i18n>
                 </button>
                 <button class="right-magnet" 
                 ng-if = "word.responseEdit"
-                ng-disabled="!word.userResponse" 
-                ng-click="word.editResp(userResponse.comment)" >
+                ng-disabled="!userResponse.comment" 
+                ng-click="word.editResp(userResponse.comment, $apply); word.showInput=false" >
                 <i18n>edit</i18n>
-                </button>
+            </button>
             <button class="right-magnet" ng-click="word.showInput=false"><i18n>cancel</i18n></button>
 
 
@@ -100,12 +100,10 @@
                     <img class="one cell"ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
                     <h2>[[response.parentName]]</h2>
                     <p>[[response.comment]]</p> 
+                    <div class="right-magnet" ng-if="response.owner === userId">
+                        <label ng-click="word.showInput=true; word.responseEdit=true"><i18n>edit</i18n></label>
+                    </div>
                 </div>
-                <div class="right-magnet cell comment" ng-if="response.owner === userId">
-                    <label ng-click="word.showInput=true; word.responseEdit=true"><i18n>edit</i18n></label>
-                </div>
-
-
             </article>
         </div>
 
