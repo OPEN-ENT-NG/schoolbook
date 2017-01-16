@@ -1,44 +1,43 @@
-<wizard on-cancel="cancelNewWord()" on-finish="saveNewWord()">
+<wizard on-cancel="cancelNewWord()" on-finish="saveNewWord()" class="schoolbook-word">
 
     <step next-condition="newWord.title && newWord.text ? true : false">
-        <h1><i18n>word.content</i18n></h1>
-        <h2><i18n>word.content.title</i18n></h2>
+        <h1><i class=""></i><i18n>word.content</i18n></h1>
+        <h2 class="bottom-spacing-twice"><i18n>word.content.title</i18n></h2>
         <input type="text" ng-model="newWord.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
         <editor ng-model="newWord.text"></editor>
     </step>
-    
+
     <step on-next="newWord.countOfStudents()" next-condition="newWord.selectedGroups.length > 0 || newWord.selectedUsers.length > 0 ? true : false">
-        <h1><i18n>word.recipient</i18n></h1>
-        <h2><i18n>word.recipient.title</i18n></h2>
-        <p class="info tuto">
+        <h1><i class=""></i><i18n>word.recipient</i18n></h1>
+        <h2 class="bottom-spacing-twice"><i18n>word.recipient.title</i18n></h2>
+        <p class="info tuto reduce-block-eight">
             <i18n>tuto.recipient</i18n>
         </p>
+        <h4><i18n>word.search.users</i18n></h4>
         <autocomplete
         options="visibleGroupUser.groupOrUsers.all"
         ng-change="newWord.selectGroupOrUserItem(selectedItem)"
         ng-model="selectedItem"></autocomplete>
+
         <div class="row">
             <div class="six cell">
                 <h4><i18n>word.add.groups</i18n></h4>
-                <div class="row" data-ng-repeat="group in newWord.selectedGroups">
-                    <div class="one cell">&nbsp;</div>
-                    <div class="one cell" data-ng-click="newWord.removeGroupOrUserItem(group)"><i class="close"></i></div>
-                    <div class="one cell">&nbsp;</div>
-                    <div class="nine cell">[[group.name]]</div>
-                </div>
-                <div class="row" data-ng-if="newWord.selectedGroups.length === 0">
+                <label class="chip block" data-ng-repeat="group in newWord.selectedGroups" data-ng-click="newWord.removeGroupOrUserItem(group)">
+					<i class="close"></i>
+					<span class="right-magnet">[[group.name]]</span>
+				</label>
+                <div class="small-text" data-ng-if="newWord.selectedGroups.length === 0">
                     <i18n>word.add.groups.empty</i18n>
                 </div>
             </div>
+
             <div class="six cell">
                 <h4><i18n>word.add.users</i18n></h4>
-                <div class="row" data-ng-repeat="user in newWord.selectedUsers">
-                    <div class="one cell">&nbsp;</div>
-                    <div class="one cell" data-ng-click="newWord.removeGroupOrUserItem(user)"><i class="close"></i></div>
-                    <div class="one cell">&nbsp;</div>
-                    <div class="nine cell">[[user.name]]</div>
-                </div>
-                <div class="row" data-ng-if="newWord.selectedUsers.length === 0">
+                <label class="chip block" data-ng-repeat="user in newWord.selectedUsers" data-ng-click="newWord.removeGroupOrUserItem(user)">
+					<i class="close"></i>
+					<span class="right-magnet">[[user.name]]</span>
+				</label>
+                <div class="small-text" data-ng-if="newWord.selectedUsers.length === 0">
                     <i18n>word.add.users.empty</i18n>
                 </div>
             </div>
@@ -46,8 +45,8 @@
     </step>
 
     <step next-condition="newWord.reply != undefined && newWord.category ? true : false">
-        <h1><i18n>word.parameter</i18n></h1>
-        <h2><i18n>word.parameter.title</i18n></h2>
+        <h1><i class="cog"></i><i18n>word.parameter</i18n></h1>
+        <h2 class="bottom-spacing-twice"><i18n>word.parameter.title</i18n></h2>
         <h2 class="text"><i18n>word.add.reply</i18n></h2>
         <div ng-init="word.reply=false">
             <input type="radio" ng-model="newWord.reply" ng-value=true ><i18n>yes</i18n><br>
@@ -90,8 +89,8 @@
     </step>
 
     <step>
-        <h1><i18n>word.resume</i18n></h1>
-        <h2><i18n>word.resume.title</i18n></h2>
+        <h1><i class=""></i><i18n>word.resume</i18n></h1>
+        <h2 class="bottom-spacing-twice"><i18n>word.resume.title</i18n></h2>
         <i class="[[newWord.category]]"></i>
         <h3>[[newWord.title]]</h3>
         <div bind-html="newWord.text"></div>
@@ -99,10 +98,10 @@
             <label><i18n>word.resume.reply</i18n></label>
             <label ng-if="newWord.reply"><i18n>yes</i18n></label>
             <label ng-if="!newWord.reply"><i18n>no</i18n></label>
-        </div> 
+        </div>
         <div class="row">
         <label><i18n>word.resume.count</i18n></label>
             <label>[[newWord.count]]</label>
-        </div> 
+        </div>
     </step>
 </wizard>
