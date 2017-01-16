@@ -40,7 +40,7 @@
 
                 <div ng-click="openCloseContent(word)">
 
-                    <h2> <i class=" "></i>[[word.title]]</h2>
+                    <h2 class="bottom-spacing-twice"> <i class=" "></i>[[word.title]]</h2>
                     <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
 
                     <div class="row centered-text">
@@ -48,16 +48,24 @@
                     </div>
                 </div>
 
-                <div class="content-block">
-                    <plus class="right-magnet">
-                    <button ng-click=""><i18n>correct</i18n></button>
-                        <button ng-click=""><i18n>print</i18n></button>
-                        <button ng-click=""><i18n>remove</i18n></button>
-                    </plus>
-                    <button class="right-magnet" ng-click="initReport(word.id)"> <i18n>word.report</i18n></button>
-                    <i18n>word.read</i18n> [[word.ackNumber]]/[[word.total]] <i18n>word.students</i18n>
-                    [[word.respNumber]] <i18n>word.replies</i18n>
-                </div>
+                <div class="row content-block">
+    				<div class="cell">
+    					 <span class="small-text">
+    						 <i class="eye"></i> <i18n>word.read</i18n> <b>[[word.ackNumber]]/[[word.total]]</b> <i18n>word.students</i18n>
+    					 </span>
+                         <br>
+    					 <span class="small-text">
+    						 <i class=""></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
+    					 </span>
+    				</div>
+
+    				<plus class="right-magnet">
+    					<button ng-click=""><i18n>correct</i18n></button>
+    					<button ng-click=""><i18n>print</i18n></button>
+    					<button ng-click=""><i18n>remove</i18n></button>
+    				</plus>
+    				<button class="right-magnet" ng-click="initReport(word.id)"> <i18n>word.report</i18n></button>
+    			</div>
 
             </section>
         </article>
