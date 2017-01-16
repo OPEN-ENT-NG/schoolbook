@@ -47,46 +47,51 @@
     <step next-condition="newWord.reply != undefined && newWord.category ? true : false">
         <h1><i class="cog"></i><i18n>word.parameter</i18n></h1>
         <h2 class="bottom-spacing-twice"><i18n>word.parameter.title</i18n></h2>
-        <h2 class="text"><i18n>word.add.reply</i18n></h2>
-        <div ng-init="word.reply=false">
-            <input type="radio" ng-model="newWord.reply" ng-value=true ><i18n>yes</i18n><br>
-            <input type="radio" ng-model="newWord.reply" ng-value=false ><i18n>no</i18n><br>
-        </div>
-        <h2 class="text"><i18n>word.add.category</i18n></h2>
 
-        <div class="row">
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'various'" />
-                <i class="various"></i>
-                <i18n>word.parameter.category.various</i18n>
-            </label>
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'outing'" />
-                <i class="outing"></i>
-                <i18n>word.parameter.category.outing</i18n>
-            </label>
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'canteen'" />
-                <i class="canteen"></i>
-                <i18n>word.parameter.category.canteen</i18n>
-            </label>
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'leisure'" />
-                <i class="leisure"></i>
-                <i18n>word.parameter.category.leisure</i18n>
-            </label>
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'event'" />
-                <i class="event"></i>
-                <i18n>word.parameter.category.event</i18n>
-            </label>
-            <label>
-                <input type="radio" ng-model="newWord.category" ng-value="'last-minute'" />
-                <i class="last-minute"></i>
-                <i18n>word.parameter.category.last-minute</i18n>
-            </label>
+        <h4 class="bottom-spacing-twice"><i18n>word.add.reply</i18n></h4>
+        <div ng-init="word.reply=false">
+            <input type="radio" ng-model="newWord.reply" ng-value=true ><label><i18n>yes</i18n></label><br>
+            <input type="radio" ng-model="newWord.reply" ng-value=false ><label><i18n>no</i18n></label><br>
+        </div>
+
+        <h4 class="bottom-spacing-twice"><i18n>word.add.category</i18n></h4>
+
+        <div class="row selectable-categories">
+
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="event round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'event'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.event</figcaption>
+			</figure>
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="various round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'various'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.various</figcaption>
+			</figure>
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="outing round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'outing'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.outing</figcaption>
+			</figure>
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="leisure round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'leisure'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.leisure</figcaption>
+			</figure>
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="canteen round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'canteen'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.canteen</figcaption>
+			</figure>
+            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+				<i class="last-minute round sticker square-medium"></i>
+				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'last-minute'" />
+				<figcaption class="small-text reduce-block-eight">word.parameter.category.last-minute</figcaption>
+			</figure>
+
         </div>
     </step>
+
 
     <step>
         <h1><i class=""></i><i18n>word.resume</i18n></h1>
