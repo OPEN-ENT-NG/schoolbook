@@ -27,17 +27,17 @@
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>LU : </i18n>[[report.word.ackNumber]]/[[report.word.total]]</label>
 
-				<div class="row notification" ng-repeat="ack in report.userWords.all | filter: ackFilter">
+				<div class="row notification" ng-repeat="wordWithAck in report.userWords.all | filter: ackFilter(true)">
 					<article>
 						<div class="row">
 							<div class="avatar">
-								<img src="/userbook/avatar/[[notAck.owner]]?thumbnail=48x48">
+								<img src="/userbook/avatar/[[wordWithAck.owner]]?thumbnail=48x48">
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook">[[ack.ownerName]]</a>
+									<a href="/userbook">[[wordWithAck.ownerName]]</a>
 									<br><br>
-									<span><i18n>Lu par</i18n> <em>[[list des parents qui ont lu]]</em></span>
+									<span><i18n>Lu par</i18n> <em ng-repeat="relative in wordWithAck.acknowledgments.all"> [[relative.parentName]]</em></span>
 								</p>
 							</div>
 						</div>
@@ -50,15 +50,15 @@
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>NON LU : </i18n>[[report.word.total-report.word.ackNumber]]/[[report.word.total]]</label>
 
-				<div class="row notification" ng-repeat="notAck in report.userWords.all | filter: !ackFilter">
+				<div class="row notification" ng-repeat="wordWithOutAck in report.userWords.all | filter: ackFilter(false)">
 					<article>
 						<div class="row">
 							<div class="avatar">
-								<img src="/userbook/avatar/[[notAck.owner]]?thumbnail=48x48">
+								<img src="/userbook/avatar/[[wordWithOutAck.owner]]?thumbnail=48x48">
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook" class="warning-text">[[notAck.ownerName]]</a>
+									<a href="/userbook" class="warning-text">[[wordWithOutAck.ownerName]]</a>
 								</p>
 							</div>
 						</div>
@@ -70,12 +70,31 @@
 	</div>
 
 	<div ng-if="report.view === 'resp'" class="tabs-content" >
-		<h2>response</h2>
+		<div class="row" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
+			<div class="two cell centered">
+				<img class="round" src="/userbook/avatar/[[wordWithResp.owner]]?thumbnail=48x48">
+				<label>[[wordWithResp.ownerName]]</label>
+			</div>
+			<article class="ten cell">
+				<div class="row" ng-repeat="response in wordWithResp.responses.all" ng-class="{'line': !$last}">
+					<label class="right-magnet">[[response.sendingDate]]</label>
+					<img class="one cell" ng-src="/userbook/avatar/[[response.owner]]?thumbnail=48x48">
+					<h2>[[response.parentName]]</h2>
+					<p>[[response.comment]]</p> 
+				</div>
+			</article>
 
+		</div>
+		<div ng-if="report.word.respNumber == 0">
+
+			<p class="info reduce-block-eight ">
+				<b class="medium-text">
+					<i18n>Aucun responsable n’a répondu pour le moment.</i18n>
+				</b>
+			</p>
+		</div>
 		
 	</div>
+</div>
 
 
-
-	</section>
-</section>

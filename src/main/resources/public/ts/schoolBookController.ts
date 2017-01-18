@@ -5,8 +5,8 @@ import { moment } from 'entcore/libs/moment/moment';
 import { _ } from 'entcore/libs/underscore/underscore';
 
 export let schoolBookController = ng.controller('SchoolBookController', [
-	'$scope', 'route', 'model',
-	function ($scope, route, model) {
+	'$scope', 'route', 'model', '$location',
+	function ($scope, route, model, $location) {
 
 		$scope.words = schoolBook.words;
 		$scope.userId = model.me.userId;
@@ -25,6 +25,27 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				template.open('userView', 'word-list-owner');
 			}
 		};
+
+		route({
+			viewReport: function (params) {
+				$scope.report = new Report(params.wordId, function(){
+					template.open('userView', 'word-report');
+				}, function(){ $scope.redirect('/list')});
+			},
+			viewList: function (params) {
+				if(model.me.profiles) {
+					$scope.loadTemplate();
+				} else {
+					http().bind("request-ended.refreshAvatar", function() {
+						$scope.loadTemplate();
+					});
+				}
+			}
+		});
+
+		$scope.redirect= function(path){
+			$location.path(path);
+		}
 
 		let getChildren = function(){
 			http().get('directory/user/'+model.me.userId).done((data) => {
@@ -77,10 +98,30 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			})
 		};
 
-		$scope.initReport = function(id) {
-			$scope.report = new Report(id);
-			template.open('userView', 'word-report');
+		$scope.correctWord = function(word){
+			word.save().then((bool) => {
+				if(bool){
+					notify.info('schoolbook.notify.modified');
+					word.wordEditing=false;
+					word.slided=true;
+					$scope.$apply();
+				}
+			});
 		}
+
+		$scope.removeWord = function(word){
+			word.remove().then((bool) => {
+				if(bool){
+					notify.info('schoolbook.notify.deleted');
+					word.wordEditing=false;
+					word.slided=true;
+					$scope.$apply();
+					word.showConfirmRemove = false;
+					$scope.words.remove(word);
+				}
+			});
+		}
+
 
 		$scope.createEditResponse= function(word, action){
 			if(action === 'save')
@@ -89,12 +130,16 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				word.editResp(word.userResponse);
 		}
 
-		
+		$scope.ackFilter = function(ack){
+			return function(report) {
+				return ack ? 
+				report.acknowledgments.length() > 0 : 
+				report.acknowledgments.length() <= 0
+			}
+		}
 
-		$scope.ackFilter = function(report){
-			if(report.acknowledgments.length() > 0)
-				return true;
-			return false;
+		$scope.respFilter = function(report){
+			return report.responses.length() > 0 ;
 		}
 
 		$scope.cancelNewWord = function(){
@@ -106,13 +151,6 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			return moment(date).utc().local().format('dddd LL');
 		};
 
-		if(model.me.profiles) {
-			$scope.loadTemplate();
-		} else {
-			http().bind("request-ended.refreshAvatar", function() {
-				$scope.loadTemplate();
-			});
-		}
 	}
 ]);
 

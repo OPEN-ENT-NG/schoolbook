@@ -188,7 +188,20 @@ export class OwnerWord extends Word {
     save(): Promise<Boolean> {
         if (this.id) {
             return new Promise((resolve, reject) => {
-                http().put('/schoolbook/word/' + this.id, this.toJSON()).done((data) => {
+                http().putJson('/schoolbook/word/' + this.id, this.toJSON()).done((data) => {
+                    resolve(true);
+                }).error((e) => {
+                    parseAndNotifyError(e);
+                    reject();
+                });
+            });
+        }
+    }
+
+    remove(): Promise<Boolean> {
+        if (this.id) {
+            return new Promise((resolve, reject) => {
+                http().delete('/schoolbook/delete/' + this.id).done((data) => {
                     resolve(true);
                 }).error((e) => {
                     parseAndNotifyError(e);
@@ -324,19 +337,30 @@ export class Report extends Model {
     word: OwnerWord;
     userWords: Collection<UserWord>;
 
-    constructor(wordId){
+    constructor(wordId, resolveCallback?: Function, rejectCallback?: Function){
         super();
         this.collection(UserWord);
-        this.loadReport(wordId);
+        this.loadReport(wordId).then((bool) => {
+            if(bool)
+                resolveCallback();
+        }, (reason) => {
+            console.log(reason)
+            rejectCallback();
+        });
     }
 
-    loadReport(wordId){
-        http().get("/schoolbook/report/"+wordId).done((data) => {
-            this.word = new OwnerWord(data.word);
-            this.userWords.load(data.report);
-        })
-    }
-    
+    loadReport(wordId): Promise<Boolean> {
+        return new Promise((resolve, reject) => {
+            http().get("/schoolbook/report/"+wordId).done((data) => {
+                this.word = new OwnerWord(data.word);
+                this.userWords.load(data.report);                
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }  
 }
 
 export class SchoolBook extends Model{
