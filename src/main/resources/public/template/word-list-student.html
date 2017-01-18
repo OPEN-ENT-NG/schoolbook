@@ -1,55 +1,87 @@
+
+
 <div ng-if="!words || words.length() == 0">
-
-    <div class="info ">
-        <h2><i18n>schoolbook.other.noWord</i18n></h2>
-    </div>
-
+	<p class="info reduce-block-eight ">
+       <i class="chat"></i>
+       <span class="medium-text">
+           <i18n>schoolbook.other.noWord</i18n>
+       </span>
+    </p>
 </div>
-<div ng-repeat="word in words.all" bottom-scroll="loadWordsStudent()">
-    <div class="row">
-        <article class=" two cell">
-            <section class="">
-                <div class="">
-                    <img ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
-                </div>
-                [[word.ownerName]]
-                <span class="">[[formatDate(word.sendingDate)]]</span>
-                <p>
-                </p>
-            </section>
-        </article>
-        <article class=" ten cell">
-            <section>
-                <div class="content-block line" ng-click="openCloseContent(word)">
-                    <h2>[[word.title]]</h2>
-                    <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
-                </div>
-                <div class=" twelve-mobile cell comment"  ng-if="word.reply" >
-                    <label ng-click="openCloseContent(word.responses)"> 
-                        <i18n>word.replies</i18n> ([[word.responses.length()]])
-                    </label>
-                </div>
-                <div class="right-magnet cell comment">
-                    <div ng-if="word.acknowledgments.isEmpty()"><i18n>word.acknowledgment.need</i18n></div>
-                    <div ng-if="!word.acknowledgments.isEmpty()"> <i18n>word.acknowledgment.users</i18n>
-                    <label ng-repeat="acks in word.acknowledgments.all">
-                        [[acks.parentName]]
-                    </label>
-                    </div>
-                </div>
-                <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
-                    <article ng-repeat="response in word.responses.all">
-                        <div class="row">
-                            <img class="one cell"ng-src="/userbook/avatar/[[response.owner]]?thumbnail=48x48">
-                            <h2>[[response.parentName]]</h2>
-                            <p>[[response.comment]]</p> 
-                        </div>
-                        
-                        
-                    </article>
-                </div>
 
-            </section>
-        </article>
-    </div>
+
+<div class="flex-row flex-start reduce-block-eight" ng-repeat="word in words.all" bottom-scroll="loadWordsStudent()">
+
+    <article class="vertical-card">
+		<div class="row">
+			<figure class="centered-text">
+				<img class="round square-large" ng-src="/userbook/avatar/[[word.owner]]?thumbnail=48x48">
+				<br>
+				<b>[[word.ownerName]]</b>
+			</figure>
+			<figcaption class="small-text sticker"> <i class="eye"></i>[[formatDate(word.sendingDate)]]</figcaption>
+		</div>
+	</article>
+
+    <article class="bubble-right">
+		<section>
+			<div ng-click="openCloseContent(word)">
+				<h2 class="bottom-spacing-twice"> <i class="[[word.theme]]"></i>[[word.title]]</h2>
+				<div ng-if="word.slided">
+					<div bind-html="word.text"></div>
+				</div>
+
+				<div class="row centered-text">
+					<i class="dotsx3"></i>
+				</div>
+			</div>
+
+			<div class="cell top-spacing-twice" ng-if="word.reply">
+				<label ng-click="openCloseContent(word.responses)">
+					<a href="#"><i18n>word.replies</i18n> ([[word.responses.length()]])</a>
+				</label>
+			</div>
+
+            <div class="right-magnet top-spacing-twice">
+				<div ng-if="word.acknowledgments.isEmpty()">
+					<i class="eye"></i>
+                    <em>
+                        <i18n>word.acknowledgment.need</i18n>
+                    </em>
+				</div>
+				<div ng-if="!word.acknowledgments.isEmpty()">
+					<i class="valid-stamp"></i>
+					<em>
+						<i18n>word.acknowledgment.users</i18n>
+						<span ng-repeat="acks in word.acknowledgments.all">[[acks.parentName]]</span>
+					</em>
+				</div>
+			</div>
+
+		</section>
+
+        <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
+            <hr>
+			<div class="row notification" class="disabled" ng-repeat="response in word.responses.all">
+
+                <article>
+					<div class="row">
+						<div class="avatar">
+							<img ng-src="/userbook/avatar/[[response.owner]]?thumbnail=48x48">
+						</div>
+						<div class="content horizontal-spacing">
+							<p class="inline">
+								<a href="/userbook">[[response.parentName]]</a>
+								<br><br>
+								<span class="small-text">[[response.comment]]</span>
+							</p>
+						</div>
+					</div>
+					<div class="notification-date">
+						<em class="low-importance right-magnet">[[response.sendingDate]]</em>
+					</div>
+				</article>
+			</div>
+        </div>
+	</article>
 </div>
