@@ -123,7 +123,7 @@
 
         <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
             <hr>
-			<div class="row notification" ng-class="disabled : me.id != response.owner.id" ng-repeat="response in word.responses.all">
+			<div class="row notification" ng-class="disabled : response.owner != userId" ng-repeat="response in word.responses.all">
 
                 <article>
 					<div class="row">
