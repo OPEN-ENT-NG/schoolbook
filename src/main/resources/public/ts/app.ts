@@ -1,8 +1,6 @@
-﻿import { notify, idiom as lang, template, ui, http, routes, model, ng } from 'entcore/entcore';
-import { moment } from 'entcore/libs/moment/moment';
-import { schoolBook } from './model';
+﻿import { routes, ng } from 'entcore/entcore';
 import { schoolBookController } from './schoolBookController';
-
+import { printController } from './printController';
 
 routes.define(function ($routeProvider) {
     $routeProvider
@@ -12,6 +10,9 @@ routes.define(function ($routeProvider) {
         .when('/list', {
             action: 'viewList'
         })
+        .when('/printWord/:wordId/:number', {
+            action: 'viewPrint'
+        })
         .otherwise({
             redirectTo: '/list'
         })
@@ -19,3 +20,4 @@ routes.define(function ($routeProvider) {
 
 
 ng.controllers.push(schoolBookController);
+ng.controllers.push(printController);

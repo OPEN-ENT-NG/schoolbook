@@ -61,7 +61,7 @@
 
              <plus class="right-magnet">
                  <button ng-click="word.wordEditing = true"><i18n>correct</i18n></button>
-                 <button ng-href="/print"><i18n>print</i18n></button>
+                 <button ng-click="word.showPrint = true"><i18n>print</i18n></button>
                  <button ng-click="word.showConfirmRemove = true"><i18n>remove</i18n></button>
              </plus>
              <button class="right-magnet" ng-click="redirect('/report/[[word.id]]')"> <i18n>word.report</i18n></button>
@@ -82,6 +82,16 @@
     <div class="row">
         <button class="right-magnet" ng-click="removeWord(word)"><i18n>remove</i18n></button>
         <button type="button" class="right-magnet cancel" ng-click="word.showConfirmRemove = false;"><i18n>cancel</i18n></button>
+    </div>
+</lightbox>
+
+<lightbox show="word.showPrint" on-close="word.showPrint = false">
+    <h2><i18n>print</i18n></h2>
+    <p><i18n>Nombre de coupons à imprimer :</i18n></p>
+    <div class="row">
+        <input type="number" min="1" ng-model="word.nbPrint" ng-init="word.nbPrint=word.total">
+        <a class="button right-magnet"   target="_blank" ng-href="schoolbook/print#/printWord/[[word.id]]/[[word.nbPrint]]""><i18n>print</i18n></a>
+        <button type="button" class="right-magnet cancel" ng-click="word.showPrint = false;"><i18n>cancel</i18n></button>
     </div>
 </lightbox>
 </article>

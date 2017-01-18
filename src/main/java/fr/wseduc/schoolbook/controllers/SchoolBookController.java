@@ -330,5 +330,29 @@ public class SchoolBookController extends ControllerHelper {
 		});
 	}
 
+	@Get("/print")
+	@SecuredAction(value = "schoolbook.print", type = ActionType.AUTHENTICATED)
+	public void print(final HttpServerRequest request) {
+		renderView(request, null, "print.html", null);
+	}
 
+	@Get("/word/:wordId")
+	@ApiDoc("Get a specific word")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(OwnerOnly.class)
+	public void getWord(final HttpServerRequest request) {
+		final String wordId = request.params().get("wordId");
+
+		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
+			@Override
+			public void handle(final UserInfos user) {
+				if (user != null) {
+					crudService.retrieve(wordId, DefaultResponseHandler.defaultResponseHandler(request));
+				} else {
+					log.debug("User not found in session.");
+					unauthorized(request);
+				}
+			}
+		});
+	}
 }

@@ -185,6 +185,20 @@ export class OwnerWord extends Word {
         super(data);
     }
 
+    getWord(wordId: number): Promise<Boolean>{
+        this.id = wordId;
+        return new Promise((resolve, reject) => {
+            http().get('/schoolbook/word/' + this.id).done((data) => {
+                this.title=data.title;
+                this.text=data.text;
+                resolve(true);
+            }).error((e) => {
+                parseAndNotifyError(e);
+                reject();
+            });
+        });
+    }
+
     save(): Promise<Boolean> {
         if (this.id) {
             return new Promise((resolve, reject) => {

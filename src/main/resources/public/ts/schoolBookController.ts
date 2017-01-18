@@ -40,6 +40,9 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 						$scope.loadTemplate();
 					});
 				}
+			},
+			viewPrint: function(params){
+				$scope.redirect('/list');
 			}
 		});
 
