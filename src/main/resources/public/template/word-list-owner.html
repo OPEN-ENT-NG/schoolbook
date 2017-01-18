@@ -3,17 +3,17 @@
 </div>
 
 
-<div ng-if="!words.all || words.all.lenght() == 0">
+<div ng-if="!words.all || words.lenght() == 0">
 
     <p class="info reduce-block-eight ">
-	       <i class="chat"></i>
-           <b class="medium-text">
-               <i18n>schoolbook.owner.noWord</i18n>
-           </b>
-           <b class="medium-text">
-               <i18n>schoolbook.words.order</i18n>
-           </b>
-    </p>
+        <i class="chat"></i>
+        <b class="medium-text">
+         <i18n>schoolbook.owner.noWord</i18n>
+     </b>
+     <b class="medium-text">
+         <i18n>schoolbook.words.order</i18n>
+     </b>
+ </p>
 
 
 </div>
@@ -25,52 +25,68 @@
     <div class="flex-row flex-start reduce-block-eight">
 
         <article class="vertical-card">
-    		<div class="row">
-    			<figure class="centered-text">
+          <div class="row">
+             <figure class="centered-text">
 
-    				<!-- <img class="round" ng-src="http://www.okamy.net/images/voir.png"> -->
-    				<i class="calendar-large bg-secondary sticker round square-large"></i>
-    			</figure>
-    			<figcaption class="centered-text small-text">[[formatDate(word.sendingDate)]]</figcaption>
-    		</div>
-    	</article>
+                <!-- <img class="round" ng-src="http://www.okamy.net/images/voir.png"> -->
+                <i class="calendar-large bg-secondary sticker round square-large"></i>
+            </figure>
+            <figcaption class="centered-text small-text">[[formatDate(word.sendingDate)]]</figcaption>
+        </div>
+    </article>
 
-        <article class="bubble-right">
-            <section>
+    <article class="bubble-right">
+        <section ng-if="!word.wordEditing">
 
-                <div ng-click="openCloseContent(word)">
+            <div ng-click="openCloseContent(word)">
 
-                    <h2 class="bottom-spacing-twice"> <i class=" "></i>[[word.title]]</h2>
-                    <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
+                <h2 class="bottom-spacing-twice"> <i class=" "></i>[[word.title]]</h2>
+                <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
 
-                    <div class="row centered-text">
-                        <i class="dotsx3"></i>
-                    </div>
+                <div class="row centered-text">
+                    <i class="dotsx3"></i>
                 </div>
+            </div>
 
-                <div class="row content-block">
-    				<div class="cell">
-    					 <span class="small-text">
-    						 <i class="eye"></i> <i18n>word.read</i18n> <b>[[word.ackNumber]]/[[word.total]]</b> <i18n>word.students</i18n>
-    					 </span>
-                         <br>
-    					 <span class="small-text">
-    						 <i class=""></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
-    					 </span>
-    				</div>
+            <div class="row content-block">
+                <div class="cell">
+                  <span class="small-text">
+                     <i class="eye"></i> <i18n>word.read</i18n> <b>[[word.ackNumber]]/[[word.total]]</b> <i18n>word.students</i18n>
+                 </span>
+                 <br>
+                 <span class="small-text">
+                     <i class=""></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
+                 </span>
+             </div>
 
-    				<plus class="right-magnet">
-    					<button ng-click=""><i18n>correct</i18n></button>
-    					<button ng-click=""><i18n>print</i18n></button>
-    					<button ng-click=""><i18n>remove</i18n></button>
-    				</plus>
-    				<button class="right-magnet" ng-click="initReport(word.id)"> <i18n>word.report</i18n></button>
-    			</div>
+             <plus class="right-magnet">
+                 <button ng-click="word.wordEditing = true"><i18n>correct</i18n></button>
+                 <button ng-href="/print"><i18n>print</i18n></button>
+                 <button ng-click="word.showConfirmRemove = true"><i18n>remove</i18n></button>
+             </plus>
+             <button class="right-magnet" ng-click="redirect('/report/[[word.id]]')"> <i18n>word.report</i18n></button>
+         </div>
 
-            </section>
-        </article>
-
+     </section>
+     <section ng-if="word.wordEditing">
+       <div class="row">
+           <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
+           <editor ng-model="word.text"></editor>
+           <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
+           <button class="right-magnet" ng-click="correctWord(word); word.wordEditing=false" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
+       </div>
+   </section>
+   <lightbox show="word.showConfirmRemove" on-close="word.showConfirmRemove = false">
+    <h2><i18n>remove</i18n></h2>
+    <p><i18n>word.remove.confirm</i18n></p>
+    <div class="row">
+        <button class="right-magnet" ng-click="removeWord(word)"><i18n>remove</i18n></button>
+        <button type="button" class="right-magnet cancel" ng-click="word.showConfirmRemove = false;"><i18n>cancel</i18n></button>
     </div>
+</lightbox>
+</article>
+
+</div>
 
 
 </div>

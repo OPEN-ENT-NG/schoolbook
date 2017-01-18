@@ -76,6 +76,7 @@
 	"word.add.reply": "Autoriser les responsables à répondre au mot",
 	"word.add.category": "Choisir un thème pour ce mot",
 
+	"word.remove.confirm": "Voulez-vous vraiment supprimer ce billet ?",
 
 	"send": "Envoyer",
 	"yes": "Oui",
