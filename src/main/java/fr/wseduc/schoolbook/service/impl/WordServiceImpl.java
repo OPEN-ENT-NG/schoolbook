@@ -187,7 +187,7 @@ public class WordServiceImpl implements WordService {
 
 
 	private String queryLateralJoinResponse() {
-		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.owner, res.comment, rup.user_name as parent_name) r)))) AS responses " +
+		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.owner, res.comment, res.modified, rup.user_name as parent_name) r)))) AS responses " +
 				" FROM " + schema + "response  AS res  INNER JOIN " + schema + "users AS rup ON rup.id = res.owner " +
 				" WHERE res.word_id = w.id AND res.student_id = wur.user_id";
 	}
