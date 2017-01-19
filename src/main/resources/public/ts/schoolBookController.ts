@@ -14,14 +14,14 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		template.open('userView', '');
 
 		$scope.loadTemplate = function(){
-			if(model.me.profiles[0] === "Relative"){
+			if(model.me.type == "PERSRELELEVE"){
 				getChildren();
 				template.open('userView', 'word-list-parent');
-			}else if(model.me.profiles[0]  === "Student"){
-				$scope.loadWordsStudent();
+			}else if(model.me.type == "ELEVE"){
+				$scope.loadWords($scope.userId);
 				template.open('userView', 'word-list-student');
 			}else{
-				$scope.loadWordsOwner();
+				$scope.loadWords();
 				template.open('userView', 'word-list-owner');
 			}
 		};
@@ -33,13 +33,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				}, function(){ $scope.redirect('/list')});
 			},
 			viewList: function (params) {
-				if(model.me.profiles) {
 					$scope.loadTemplate();
-				} else {
-					http().bind("request-ended.refreshAvatar", function() {
-						$scope.loadTemplate();
-					});
-				}
 			},
 			viewPrint: function(params){
 				$scope.redirect('/list');
@@ -60,19 +54,11 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.selectChild= function(child){
 			$scope.selectedChild = child;
 			schoolBook.clearWords();
-			schoolBook.loadWordsUser($scope.selectedChild.id);
+			schoolBook.loadWords($scope.selectedChild.id);
 		}
 
-		$scope.loadWordsRelative = function(){
-			schoolBook.loadWordsUser($scope.selectedChild.id);
-		};
-
-		$scope.loadWordsOwner = function(){
-			schoolBook.loadWordsOwner();
-		};
-
-		$scope.loadWordsStudent = function(){
-			schoolBook.loadWordsUser(model.me.userId);
+		$scope.loadWords = function(id?: string){
+			schoolBook.loadWords(id);
 		};
 
 		$scope.openCloseContent= function(element){

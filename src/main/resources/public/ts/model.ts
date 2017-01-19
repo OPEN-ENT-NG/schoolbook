@@ -396,7 +396,15 @@ export class SchoolBook extends Model{
         this.words.removeAll();
     }
 
-    loadWordsOwner(){
+    loadWords(studentId?: string){
+        if(!studentId)
+            this.loadWordsOwner();
+        else
+            this.loadWordsUser(studentId);
+
+    }
+
+    private loadWordsOwner(){
         if(this.eof || this.loading)
             return;
         this.loading = true;
@@ -414,7 +422,7 @@ export class SchoolBook extends Model{
         })
     }
 
-    loadWordsUser(studentId: string){
+    private loadWordsUser(studentId: string){
         if(this.eof || this.loading)
             return;
         this.loading = true;
