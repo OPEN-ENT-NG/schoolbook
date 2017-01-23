@@ -62,7 +62,7 @@
 
         <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
             <hr>
-			<div class="row notification disabled" ng-repeat="response in word.responses.all">
+			<div class="row notification disabled" ng-repeat="response in word.responses.all | orderBy:'modified':true">
 
                 <article>
 					<div class="row">
