@@ -2,8 +2,7 @@
     <button class="right-magnet" ng-click="initNewWord()"><i18n>schoolbook.createWord</i18n></button>
 </div>
 
-
-<div ng-if="!words.all || words.lenght() == 0">
+<div ng-if="!words.all || words.length() == 0">
 
     <p class="info reduce-block-eight ">
         <i class="chat"></i>
@@ -31,7 +30,7 @@
                 <!-- <img class="round" ng-src="http://www.okamy.net/images/voir.png"> -->
                 <i class="calendar-large bg-secondary sticker round square-large"></i>
             </figure>
-            <figcaption class="centered-text small-text">[[formatDate(word.sendingDate)]]</figcaption>
+            <figcaption class="centered-text small-text"><i18n>word.date</i18n> [[formatDate(word.sendingDate)]]</figcaption>
         </div>
     </article>
 
@@ -54,7 +53,7 @@
                      <i class="eye"></i> <i18n>word.read</i18n> <b>[[word.ackNumber]]/[[word.total]]</b> <i18n>word.students</i18n>
                  </span>
                  <br>
-                 <span class="small-text">
+                 <span class="small-text" ng-if="word.reply">
                      <i class=""></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
                  </span>
              </div>
@@ -87,7 +86,7 @@
 
 <lightbox show="word.showPrint" on-close="word.showPrint = false">
     <h2><i18n>print</i18n></h2>
-    <p><i18n>Nombre de coupons à imprimer :</i18n></p>
+    <p><i18n>word.print.title</i18n></p>
     <div class="row">
         <input type="number" min="1" ng-model="word.nbPrint" ng-init="word.nbPrint=word.total">
         <a class="button right-magnet"   target="_blank" ng-href="schoolbook/print#/printWord/[[word.id]]/[[word.nbPrint]]""><i18n>print</i18n></a>
