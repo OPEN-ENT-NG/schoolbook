@@ -1,5 +1,6 @@
 import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore/entcore';
 import { _ } from 'entcore/libs/underscore/underscore';
+import { moment } from 'entcore/libs/moment/moment';
 import { $ } from "entcore/libs/jquery/jquery";
 
 let parseAndNotifyError = function (error) {
@@ -55,6 +56,7 @@ export class Response extends Model {
     owner: string;
     parentName: string;
     comment: string;
+    modified: string; 
 
     constructor(data: any){
         data.parentName = data.parent_name;
@@ -281,7 +283,7 @@ export class UserWord extends Word {
         return this.userResponse.comment;
     }
 
-    respToJson(comment:string, studentId: string){
+    respToJson(comment:string, studentId?: string){
         return{
             text: comment,
             studentId: studentId
@@ -319,11 +321,11 @@ export class UserWord extends Word {
         });
     }
 
-    editResp(comment: string, callback?: Function): Promise<Boolean>{
+    editResp(comment: string): Promise<Boolean>{
         return new Promise((resolve, reject) => {
-            http().putJson('schoolbook/relation/reply/'+this.id+'/'+this.userResponse.id, this.respToJson(comment, null)).done((data) => {
-                this.userResponse.comment=comment; 
-                callback()   
+            http().putJson('schoolbook/relation/reply/'+this.id+'/'+this.userResponse.id, this.respToJson(comment)).done((data) => {
+                this.userResponse.comment=comment;
+                this.userResponse.modified=moment().format();
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);

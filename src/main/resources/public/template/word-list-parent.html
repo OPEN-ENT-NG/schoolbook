@@ -114,7 +114,7 @@
             <button class="right-magnet"
                 ng-if = "word.responseEdit"
                 ng-disabled="!userResponse.comment"
-                ng-click="word.editResp(userResponse.comment, $apply); word.showInput=false" >
+                ng-click="editResponse(word, userResponse.comment); word.showInput=false" >
                 <i18n>edit</i18n>
             </button>
 
@@ -139,7 +139,7 @@
 						</div>
 					</div>
 					<div class="notification-date">
-						<em class="low-importance right-magnet">[[response.sendingDate]]</em>
+						<em class="low-importance right-magnet">[[formatDateL(response.modified)]]</em>
 					</div>
 					<div class="right-magnet" ng-if="response.owner === userId">
                         <a ng-click="word.showInput=true; word.responseEdit=true"><i18n>edit</i18n></a>

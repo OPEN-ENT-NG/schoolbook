@@ -33,7 +33,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				}, function(){ $scope.redirect('/list')});
 			},
 			viewList: function (params) {
-					$scope.loadTemplate();
+				$scope.loadTemplate();
 			},
 			viewPrint: function(params){
 				$scope.redirect('/list');
@@ -112,11 +112,11 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 
-		$scope.createEditResponse= function(word, action){
-			if(action === 'save')
-				word.saveResp(word.userResponse, $scope.selectedChild.id);
-			if(action === 'edit')
-				word.editResp(word.userResponse);
+		$scope.editResponse= function(word, comment){
+			word.editResp(comment).then((bool) => {
+				if(bool)
+					$scope.$apply();
+			});
 		}
 
 		$scope.ackFilter = function(ack){
@@ -139,7 +139,9 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.formatDate = function(date){
 			return moment(date).utc().local().format('dddd LL');
 		};
-
+		$scope.formatDateL= function(date){
+			return moment(date).utc().local().format('L');
+		};
 	}
-]);
+	]);
 
