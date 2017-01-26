@@ -80,7 +80,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				if(ok){
 					schoolBook.clearWords();					
 					notify.info('schoolbook.notify.saved');
-					$scope.loadWordsOwner();
+					$scope.loadWords();
 				}else{
 					template.open('userView', 'new-word');
 				}
