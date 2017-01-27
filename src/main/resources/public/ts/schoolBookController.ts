@@ -67,18 +67,18 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			else
 				element.slided=true;
 		};
-		
+
 		$scope.initNewWord = function(){
 			$scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.newWord = new NewWord();
 			template.open('userView', 'new-word');
 		};
 
-		$scope.saveNewWord = function(){			
+		$scope.saveNewWord = function(){
 			template.open('userView', 'word-list-owner');
 			$scope.newWord.create().then(function(ok){
 				if(ok){
-					schoolBook.clearWords();					
+					schoolBook.clearWords();
 					notify.info('schoolbook.notify.saved');
 					$scope.loadWords();
 				}else{
@@ -121,8 +121,8 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 
 		$scope.ackFilter = function(ack){
 			return function(report) {
-				return ack ? 
-				report.acknowledgments.length() > 0 : 
+				return ack ?
+				report.acknowledgments.length() > 0 :
 				report.acknowledgments.length() <= 0
 			}
 		}
@@ -142,6 +142,8 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		$scope.formatDateL= function(date){
 			return moment(date).utc().local().format('L');
 		};
+		$scope.formatDateDD= function(date){
+			return moment(date).utc().local().format('DD');
+		};
 	}
 	]);
-
