@@ -1,6 +1,5 @@
 {
 	"schoolbook.title":"Carnet de liaison",
-
 	"group.AdminLocal": "Tous les administrateurs locaux",
 	"group.Personnel": "Tous les personnels du groupe {0}.",
 	"group.Relative": "Tous les parents du groupe {0}.",
@@ -77,7 +76,7 @@
 	"word.report.read": "Lu : ",
 	"word.report.unread": "Non lu : ",
 	"word.filter.children": "Filtrer les mots par enfant",
-	"word.date" : "Le",
+	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",
 	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataire. Ces élèves auront un droit de lecture sur le mot"
 }
