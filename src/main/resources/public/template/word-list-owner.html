@@ -4,16 +4,23 @@
 
 <div ng-if="!words.all || words.length() == 0">
 
-    <p class="info reduce-block-eight ">
-        <i class="chat"></i>
-        <b class="medium-text">
-         <i18n>schoolbook.owner.noWord</i18n>
-     </b>
-     <b class="medium-text">
-         <i18n>schoolbook.words.order</i18n>
-     </b>
- </p>
+    <hr>
+    <div class="info reduce-block-eight flex-row flex-center justify-center nine margin-auto">
 
+        <i class="schoolbook horizontal-spacing-twice"></i>
+
+        <span class="left-text vertical-spacing-twice eight">
+            <b class="medium-text">
+             <i18n>schoolbook.owner.noWord</i18n>
+            </b>
+            <br>
+            <br>
+             <b class="medium-text">
+                 <i18n>schoolbook.words.order</i18n>
+             </b>
+        </span>
+
+    </div>
 
 </div>
 
@@ -28,7 +35,7 @@
              <figure class="centered-text">
 
                 <!-- <img class="round" ng-src="http://www.okamy.net/images/voir.png"> -->
-                <i class="calendar-large bg-secondary sticker round square-large"></i>
+                <i class="calendar-ochat bg-secondary sticker round square-large"></i>
             </figure>
             <figcaption class="centered-text small-text"><i18n>word.date</i18n> [[formatDate(word.sendingDate)]]</figcaption>
         </div>
@@ -39,7 +46,7 @@
 
             <div ng-click="openCloseContent(word)">
 
-                <h2 class="bottom-spacing-twice"> <i class=" "></i>[[word.title]]</h2>
+                <h2 class="bottom-spacing-twice"> <i class="[[word.theme]]"></i>[[word.title]]</h2>
                 <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
 
                 <div class="row centered-text">
@@ -54,7 +61,7 @@
                  </span>
                  <br>
                  <span class="small-text" ng-if="word.reply">
-                     <i class=""></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
+                     <i class="chat"></i> <b>[[word.respNumber]]</b> <i18n>word.replies</i18n>
                  </span>
              </div>
 

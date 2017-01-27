@@ -1,14 +1,14 @@
 <wizard on-cancel="cancelNewWord()" on-finish="saveNewWord()" class="schoolbook-word">
 
     <step next-condition="newWord.title && newWord.text ? true : false">
-        <h1><i class=""></i><i18n>word.content</i18n></h1>
+        <h1><i class="file-text-o"></i><i18n>word.content</i18n></h1>
         <h2 class="bottom-spacing-twice"><i18n>word.content.title</i18n></h2>
         <input type="text" ng-model="newWord.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
         <editor ng-model="newWord.text"></editor>
     </step>
 
     <step on-next="newWord.countOfStudents()" next-condition="newWord.selectedGroups.length > 0 || newWord.selectedUsers.length > 0 ? true : false">
-        <h1><i class=""></i><i18n>word.recipient</i18n></h1>
+        <h1><i class="group-add"></i><i18n>word.recipient</i18n></h1>
         <h2 class="bottom-spacing-twice"><i18n>word.recipient.title</i18n></h2>
         <p class="info tuto reduce-block-eight">
             <i18n>tuto.recipient</i18n>
@@ -19,29 +19,30 @@
         ng-change="newWord.selectGroupOrUserItem(selectedItem)"
         ng-model="selectedItem"></autocomplete>
 
-        <div class="row">
-            <div class="six cell">
+        <div class="flex-row flex-start vertical-spacing-twice">
+
+            <div class="row horizontal-spacing">
                 <h4><i18n>word.add.groups</i18n></h4>
                 <label class="chip block" data-ng-repeat="group in newWord.selectedGroups" data-ng-click="newWord.removeGroupOrUserItem(group)">
 					<i class="close"></i>
-					<span class="right-magnet">[[group.name]]</span>
+					<span class="right-magnet cell-ellipsis">[[group.name]]</span>
 				</label>
                 <div class="small-text" data-ng-if="newWord.selectedGroups.length === 0">
                     <i18n>word.add.groups.empty</i18n>
                 </div>
             </div>
-
-            <div class="six cell">
+            <div class="row horizontal-spacing">
                 <h4><i18n>word.add.users</i18n></h4>
                 <label class="chip block" data-ng-repeat="user in newWord.selectedUsers" data-ng-click="newWord.removeGroupOrUserItem(user)">
 					<i class="close"></i>
-					<span class="right-magnet">[[user.name]]</span>
+					<span class="right-magnet cell-ellipsis">[[user.name]]</span>
 				</label>
                 <div class="small-text" data-ng-if="newWord.selectedUsers.length === 0">
                     <i18n>word.add.users.empty</i18n>
                 </div>
             </div>
         </div>
+        <hr>
     </step>
 
     <step next-condition="newWord.reply != undefined && newWord.category ? true : false">
@@ -58,32 +59,33 @@
 
         <div class="row selectable-categories">
 
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
-				<i class="event round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'event'" />
-                <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.event</i18n></figcaption>
-			</figure>
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+
+            <figure ng-class="{ 'selected': newWord.category ==='various'}" class="centered-text cell inline reduce-block-six">
 				<i class="various round sticker square-medium"></i>
 				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'various'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.various</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category === 'event'}" class="centered-text cell inline reduce-block-six">
+                <i class="event round sticker square-medium"></i>
+                <input class="zero" type="radio" ng-model="newWord.category" ng-value="'event'" />
+                <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.event</i18n></figcaption>
+            </figure>
+            <figure ng-class="{ 'selected': newWord.category ==='outing'}" class="centered-text cell inline reduce-block-six">
 				<i class="outing round sticker square-medium"></i>
 				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'outing'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.outing</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='leisure'}" class="centered-text cell inline reduce-block-six">
 				<i class="leisure round sticker square-medium"></i>
 				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'leisure'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.leisure</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='canteen'}" class="centered-text cell inline reduce-block-six">
 				<i class="canteen round sticker square-medium"></i>
 				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'canteen'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.canteen</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category }" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='last'}" class="centered-text cell inline reduce-block-six">
 				<i class="last-minute round sticker square-medium"></i>
 				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'last-minute'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.last-minute</i18n></figcaption>
@@ -94,7 +96,7 @@
 
 
     <step>
-        <h1><i class=""></i><i18n>word.resume</i18n></h1>
+        <h1><i class="paper-plane"></i><i18n>word.resume</i18n></h1>
         <h2 class="bottom-spacing-twice"><i18n>word.resume.title</i18n></h2>
 
         <h2 class="bottom-spacing-twice"> <i class="[[newWord.category]]"></i>[[newWord.title]]</h2>
@@ -120,6 +122,6 @@
                 </b>
             </h3>
         </div>
-        
+
     </step>
 </wizard>

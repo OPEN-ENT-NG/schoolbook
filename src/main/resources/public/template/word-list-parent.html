@@ -1,11 +1,16 @@
 
 <div ng-if="!words || words.length() == 0">
-	<p class="info reduce-block-eight ">
-       <i class="chat"></i>
-       <span class="medium-text">
-           <i18n>schoolbook.other.noWord</i18n>
-       </span>
-    </p>
+
+	<hr>
+	<div class="info reduce-block-eight flex-row flex-center justify-center nine margin-auto">
+
+		<i class="schoolbook horizontal-spacing-twice"></i>
+
+		<span class="left-text vertical-spacing-twice eight">
+            <i18n>schoolbook.other.noWord</i18n>
+        </span>
+
+	</div>
 </div>
 
 
@@ -53,7 +58,7 @@
 				<br>
 				<b>[[word.ownerName]]</b>
 			</figure>
-			<figcaption class="small-text sticker"> <i class="eye"></i>[[formatDate(word.sendingDate)]]</figcaption>
+			<figcaption class="small-text sticker"> <i class="calendar-o"></i>[[formatDate(word.sendingDate)]]</figcaption>
 		</div>
 	</article>
 
@@ -76,8 +81,8 @@
 			</div>
 
 			<div class="cell top-spacing-twice" ng-if="word.reply">
-				<label ng-click="openCloseContent(word.responses); word.showInput=false">
-					<a href="#"><i18n>word.replies</i18n> ([[word.responses.length()]])</a>
+				<label ng-click="openCloseContent(word.responses); word.showInput=false" ng-class="{slided: !word.responses.isEmpty() && word.responses.slided}">
+					<i class="arrow"></i><a href="#"><i18n>word.replies</i18n> ([[word.responses.length()]])</a>
 				</label>
 			</div>
 
@@ -89,7 +94,7 @@
                     </em>
 				</div>
 				<div ng-if="!word.acknowledgments.isEmpty()">
-					<i class="valid-stamp"></i>
+					<i class="check-circle"></i>
 					<em>
 						<i18n>word.acknowledgment.users</i18n>
 						<span ng-repeat="acks in word.acknowledgments.all">[[acks.parentName]]<label ng-if="!$last">, </label></span>
