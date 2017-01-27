@@ -32,7 +32,7 @@
         <label><b><i18n>word.filter.children</i18n></b></label>
         <ul>
             <li class="avatar"
-            ng-repeat="student in children"
+            ng-repeat="student in children | orderBy:'displayName'"
             ng-click="selectChild(student)"
             ng-class="{'selected': selectedChild.id === student.id }" >
 
