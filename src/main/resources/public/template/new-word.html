@@ -60,34 +60,28 @@
         <div class="row selectable-categories">
 
 
-            <figure ng-class="{ 'selected': newWord.category ==='various'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='various'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='various'">
 				<i class="various round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'various'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.various</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category === 'event'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category === 'event'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='event'">
                 <i class="event round sticker square-medium"></i>
-                <input class="zero" type="radio" ng-model="newWord.category" ng-value="'event'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.event</i18n></figcaption>
             </figure>
-            <figure ng-class="{ 'selected': newWord.category ==='outing'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='outing'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='outing'">
 				<i class="outing round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'outing'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.outing</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category ==='leisure'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='leisure'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='leisure'">
 				<i class="leisure round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'leisure'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.leisure</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category ==='canteen'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='canteen'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='canteen'">
 				<i class="canteen round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'canteen'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.canteen</i18n></figcaption>
 			</figure>
-            <figure ng-class="{ 'selected': newWord.category ==='last'}" class="centered-text cell inline reduce-block-six">
+            <figure ng-class="{ 'selected': newWord.category ==='last-minute'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='last-minute'">
 				<i class="last-minute round sticker square-medium"></i>
-				<input class="zero" type="radio" ng-model="newWord.category" ng-value="'last-minute'" />
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.last-minute</i18n></figcaption>
 			</figure>
 
