@@ -19,7 +19,7 @@
 	"group.school.Student": "Tous les élèves de l'{0}.",
 	"group.school.Teacher": "Tous les enseignants de l'{0}.",
 	"group.school.Guest": "Tous les invités de l'{0}.",
-	"schoolbook.notify.saved":"Le mot à bien été envoyé",
+	"schoolbook.notify.saved":"Le mot a bien été envoyé",
 	"schoolbook.notify.modified":"La donnée a été modifiée",
 	"schoolbook.notify.deleted":"La donnée a été supprimée",
 	"schoolbook.notify.error": "Erreur technique imprévue.",
