@@ -35,7 +35,7 @@
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook">[[wordWithAck.ownerName]]</a>
+									<a href="/userbook/annuaire#/[[wordWithAck.owner]]">[[wordWithAck.ownerName]]</a>
 									<br><br>
 									<span><i18n>word.acknowledgment.users</i18n> <em ng-repeat="relative in wordWithAck.acknowledgments.all"> [[relative.parentName]]<label ng-if="!$last">, </label></em></span>
 								</p>
@@ -58,7 +58,7 @@
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook" class="warning-text">[[wordWithOutAck.ownerName]]</a>
+									<a href="/userbook/annuaire#/[[wordWithOutAck.owner]]" class="warning-text">[[wordWithOutAck.ownerName]]</a>
 								</p>
 							</div>
 						</div>
@@ -90,7 +90,7 @@
 								</div>
 								<div class="content horizontal-spacing">
 									<p class="inline">
-										<a href="/userbook">[[response.parentName]]</a>
+										<a href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
 										<br><br>
 										<span class="small-text">[[response.comment]]</span>
 									</p>
