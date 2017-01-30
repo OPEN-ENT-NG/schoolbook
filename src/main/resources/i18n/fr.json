@@ -75,6 +75,7 @@
 	"word.report.tite": "Suivi du mot :",
 	"word.report.read": "Lu : ",
 	"word.report.unread": "Non lu : ",
+	"word.report.replies.empty": "Aucun parent n’a répondu pour le moment.",
 	"word.filter.children": "Filtrer les mots par enfant",
 	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",

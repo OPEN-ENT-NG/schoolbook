@@ -75,32 +75,42 @@
 		<div class="horizontal-spacing-twice vertical-spacing-twice">
 			<section class="row horizontal-spacing-twice">
 
-				<div class="flex-row flex-start" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
-					<figure class="centered-text no-margin">
-						<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.owner]]?thumbnail=100x100">
-						<br>
-						<b>[[wordWithResp.ownerName]]</b>
-					</figure>
+				<div class="info reduce-block-eight flex-row flex-center justify-center nine margin-auto" ng-if="report.word.respNumber == 0">
+					<i class="schoolbook horizontal-spacing-twice"></i>
+					<span class="left-text vertical-spacing-twice eight">
+						<b class="medium-text">
+							<i18n>word.report.replies.empty</i18n>
+						</b>
+					</span>
+				</div>
+				<div ng-if="report.word.respNumber > 0">
+					<div class="flex-row flex-start" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
+						<figure class="centered-text no-margin">
+							<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.owner]]?thumbnail=100x100">
+							<br>
+							<b>[[wordWithResp.ownerName]]</b>
+						</figure>
 
-					<div class="row notification bubble-right">
-		                <article class="row" ng-repeat="response in wordWithResp.responses.all" >
-							<div class="row">
-								<div class="avatar">
-									<img ng-src="/userbook/avatar/[[response.owner]]?thumbnail=100x100">
+						<div class="row notification bubble-right">
+							<article class="row" ng-repeat="response in wordWithResp.responses.all" >
+								<div class="row">
+									<div class="avatar">
+										<img ng-src="/userbook/avatar/[[response.owner]]?thumbnail=100x100">
+									</div>
+									<div class="content horizontal-spacing">
+										<p class="inline">
+											<a href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
+											<br><br>
+											<span class="small-text">[[response.comment]]</span>
+										</p>
+									</div>
 								</div>
-								<div class="content horizontal-spacing">
-									<p class="inline">
-										<a href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
-										<br><br>
-										<span class="small-text">[[response.comment]]</span>
-									</p>
+								<div class="notification-date">
+									<em class="low-importance right-magnet"><i18n>word.date</i18n> [[formatDateL(response.modified)]]</em>
 								</div>
-							</div>
-							<div class="notification-date">
-								<em class="low-importance right-magnet"><i18n>word.date</i18n> [[formatDateL(response.modified)]]</em>
-							</div>
-							<hr class="underlined" ng-if="!$last">
-						</article>
+								<hr class="underlined" ng-if="!$last">
+							</article>
+						</div>
 					</div>
 
 
