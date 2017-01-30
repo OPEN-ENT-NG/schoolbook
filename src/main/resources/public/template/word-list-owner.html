@@ -87,8 +87,8 @@
        <div class="row">
            <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
            <editor ng-model="word.text"></editor>
-           <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
            <button class="right-magnet" ng-click="correctWord(word); word.wordEditing=false" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
+           <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
        </div>
    </section>
    <lightbox show="word.showConfirmRemove" on-close="word.showConfirmRemove = false">
