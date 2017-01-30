@@ -1,17 +1,6 @@
 
 <div class="logbook-widget">
 
-    <div class="logbook-child" ng-if="children.length === 1">
-		<div class="avatar selected">
-            <figure>
-                <img ng-src="/userbook/avatar/[[selectedChild.id]]?thumbnail=100x100"/>
-            </figure>
-            <div>
-                <span>[[selectChild.displayName]]</span>
-            </div>
-        </div>
-    </div>
-
     <div class="logbook-children" ng-if="children.length > 1">
         <label><b><i18n>word.filter.children</i18n></b></label>
         <ul>
