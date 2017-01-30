@@ -48,8 +48,9 @@
             <div ng-click="openCloseContent(word)">
 
                 <h2 class="bottom-spacing-twice"> <i class="[[word.category]]"></i>[[word.title]]</h2>
+                <hr>
                 <div ng-if="word.slided" class="content-block" bind-html="word.text"></div>
-
+                <hr>
                 <div class="row centered-text">
                     <i class="dotsx3"></i>
                 </div>
@@ -77,7 +78,7 @@
      </section>
      <section ng-if="word.wordEditing">
         <p class="info tuto reduce-block-eight">
-            <b><i18n>tuto.correct.word</i18n></b> 
+            <b><i18n>tuto.correct.word</i18n></b>
          </p>
        <div class="row">
            <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
