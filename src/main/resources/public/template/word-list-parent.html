@@ -39,7 +39,7 @@
 
 <div class="flex-row flex-start reduce-block-eight" ng-repeat="word in words.all" bottom-scroll="loadWords(selectedChild.id)">
 
-    <article class="vertical-card">
+    <article class="vertical-card three">
 		<div class="row">
 			<figure class="centered-text">
 				<img class="round square-large" ng-src="/userbook/avatar/[[word.owner]]?thumbnail=100x100">
@@ -56,7 +56,7 @@
             <div ng-click="slidedWord($index)">
 				<h2 class="bottom-spacing-twice"> <i class="[[word.category]]"></i>[[word.title]]</h2>
 
-                <div slide="words.slidedIndex == $index">
+                <div slide="words.slidedIndex == $index" class="overflow-hd">
                     <hr>
 					<div bind-html="word.text"></div>
                     <hr>
@@ -95,7 +95,7 @@
 
 		</section>
 
-        <div class="row" ng-if="word.showInput">
+        <div class="row overflow-hd" slide="word.showInput">
             <textarea ng-model="userResponse.comment" ng-init = "userResponse.comment = word.getUserResponse()">
 
             </textarea>
@@ -117,7 +117,7 @@
             <button class="right-magnet" ng-click="word.showInput=false"><i18n>cancel</i18n></button>
         </div>
 
-        <div class="row" slide="!word.responses.isEmpty() && word.responses.slided" >
+        <div class="row overflow-hd" slide="!word.responses.isEmpty() && word.responses.slided">
             <hr>
 			<div class="row notification" ng-class="{'disabled' : response.owner != userId}" ng-repeat="response in word.responses.all | orderBy:'modified':true">
 

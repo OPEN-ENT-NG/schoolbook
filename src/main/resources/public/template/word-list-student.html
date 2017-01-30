@@ -12,7 +12,7 @@
 
 <div class="flex-row flex-start reduce-block-eight" ng-repeat="word in words.all" bottom-scroll="loadWords(userId)">
 
-    <article class="vertical-card">
+    <article class="vertical-card three">
 		<div class="row">
 			<figure class="centered-text">
 				<img class="round square-large" ng-src="/userbook/avatar/[[word.owner]]?thumbnail=100x100">
@@ -29,7 +29,7 @@
 			<div ng-click="slidedWord($index)">
 				<h2 class="bottom-spacing-twice"><i class="[[word.category]]"></i>[[word.title]]</h2>
 
-				<div slide="words.slidedIndex == $index">
+				<div slide="words.slidedIndex == $index" class="overflow-hd">
 					<hr>
 					<div bind-html="word.text"></div>
 					<hr>
@@ -42,7 +42,7 @@
 
 			<div class="cell top-spacing-twice" ng-if="word.reply">
 				<label ng-click="openCloseContent(word.responses)" ng-class="{slided: !word.responses.isEmpty() && word.responses.slided}">
-					<a href="#"> <i class="arrow" ng-if="!word.responses.isEmpty()"></i> <i18n>word.replies</i18n> ([[word.responses.length()]])</a>
+					<a href="#" ng-class="{ 'disabled': word.responses.isEmpty() }"> <i class="arrow" ng-if="!word.responses.isEmpty()"></i> <i18n>word.replies</i18n> ([[word.responses.length()]])</a>
 				</label>
 			</div>
 
@@ -64,7 +64,7 @@
 
 		</section>
 
-        <div class="row" slide="!word.responses.isEmpty() && word.responses.slided">
+        <div class="row overflow-hd" slide="!word.responses.isEmpty() && word.responses.slided" >
             <hr>
 			<div class="row notification disabled" ng-repeat="response in word.responses.all | orderBy:'modified':true">
 
