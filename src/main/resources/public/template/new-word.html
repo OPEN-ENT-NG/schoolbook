@@ -23,7 +23,7 @@
 
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.groups</i18n></h4>
-                <label class="chip block" data-ng-repeat="group in newWord.selectedGroups" data-ng-click="newWord.removeGroupOrUserItem(group)">
+                <label class="chip removable block" data-ng-repeat="group in newWord.selectedGroups" data-ng-click="newWord.removeGroupOrUserItem(group)">
 					<i class="close"></i>
 					<span class="right-magnet cell-ellipsis">[[group.name]]</span>
 				</label>
@@ -33,7 +33,7 @@
             </div>
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.users</i18n></h4>
-                <label class="chip block" data-ng-repeat="user in newWord.selectedUsers" data-ng-click="newWord.removeGroupOrUserItem(user)">
+                <label class="chip removable block" data-ng-repeat="user in newWord.selectedUsers" data-ng-click="newWord.removeGroupOrUserItem(user)">
 					<i class="close"></i>
 					<span class="right-magnet cell-ellipsis">[[user.name]]</span>
 				</label>
