@@ -9,6 +9,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 	function ($scope, route, model, $location) {
 
 		$scope.words = schoolBook.words;
+		$scope.words.slidedIndex=0;
 		$scope.userId = model.me.userId;
 		template.open('main', 'word-list');
 		template.open('userView', '');
@@ -40,6 +41,13 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			}
 		});
 
+		$scope.slidedWord= function(index){
+			if($scope.words.slidedIndex != index)
+				$scope.words.slidedIndex=index;
+			else
+				$scope.words.slidedIndex=undefined;
+		}
+
 		$scope.redirect= function(path){
 			$location.path(path);
 		}
@@ -55,6 +63,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			$scope.selectedChild = child;
 			schoolBook.clearWords();
 			schoolBook.loadWords($scope.selectedChild.id);
+			$scope.words.slidedIndex=0;
 		}
 
 		$scope.loadWords = function(id?: string){
@@ -76,6 +85,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 
 		$scope.saveNewWord = function(){
 			template.open('userView', 'word-list-owner');
+			$scope.words.slidedIndex=0;
 			$scope.newWord.create().then(function(ok){
 				if(ok){
 					schoolBook.clearWords();

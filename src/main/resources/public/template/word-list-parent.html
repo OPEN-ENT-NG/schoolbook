@@ -53,10 +53,10 @@
     <article class="bubble-right row">
 		<section>
 
-            <div ng-click="openCloseContent(word)">
+            <div ng-click="slidedWord($index)">
 				<h2 class="bottom-spacing-twice"> <i class="[[word.category]]"></i>[[word.title]]</h2>
 
-                <div ng-if="word.slided">
+                <div slide="words.slidedIndex == $index">
                     <hr>
 					<div bind-html="word.text"></div>
                     <hr>
