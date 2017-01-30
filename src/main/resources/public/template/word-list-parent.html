@@ -73,7 +73,7 @@
 
 			<div class="cell top-spacing-twice" ng-if="word.reply">
 				<label ng-click="openCloseContent(word.responses); word.showInput=false" ng-class="{'slided': !word.responses.isEmpty() && word.responses.slided}">
-					<i class="arrow"></i><a href="#" ng-class="{ 'disabled': word.responses.isEmpty() }"><i18n>word.replies</i18n> ([[word.responses.length()]])</a>
+					<a href="#" ng-class="{ 'disabled': word.responses.isEmpty() }"> <i class="arrow" ng-if="!word.responses.isEmpty()"></i> <i18n>word.replies</i18n> ([[word.responses.length()]])</a>
 				</label>
 			</div>
 
@@ -117,7 +117,7 @@
             <button class="right-magnet" ng-click="word.showInput=false"><i18n>cancel</i18n></button>
         </div>
 
-        <div class="row" ng-if="!word.responses.isEmpty() && word.responses.slided">
+        <div class="row" slide="!word.responses.isEmpty() && word.responses.slided" >
             <hr>
 			<div class="row notification" ng-class="{'disabled' : response.owner != userId}" ng-repeat="response in word.responses.all | orderBy:'modified':true">
 
