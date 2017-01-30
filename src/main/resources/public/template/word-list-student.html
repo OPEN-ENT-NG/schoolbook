@@ -26,7 +26,7 @@
     <article class="bubble-right row">
 		<section>
 			<div ng-click="openCloseContent(word)">
-				<h2 class="bottom-spacing-twice"><i class="[[word.theme]]"></i>[[word.title]]</h2>
+				<h2 class="bottom-spacing-twice"><i class="[[word.category]]"></i>[[word.title]]</h2>
 				<div ng-if="word.slided">
 					<div bind-html="word.text"></div>
 				</div>
@@ -43,13 +43,13 @@
 			</div>
 
             <div class="right-magnet top-spacing-twice">
-				<div ng-if="word.acknowledgments.isEmpty()">
+				<div ng-if="word.acknowledgments.isEmpty()" class="alert-color">
 					<i class="eye"></i>
                     <em>
                         <i18n>word.acknowledgment.need</i18n>
                     </em>
 				</div>
-				<div ng-if="!word.acknowledgments.isEmpty()">
+				<div ng-if="!word.acknowledgments.isEmpty()" class="valid-color">
 					<i class="check-circle"></i>
 					<em>
 						<i18n>word.acknowledgment.users</i18n>
@@ -77,8 +77,8 @@
 							</p>
 						</div>
 					</div>
-					<div class="notification-date"><i18n>word.date</i18n>
-						<em class="low-importance right-magnet">[[formatDateL(response.modified)]]</em>
+					<div class="notification-date">
+						<em class="low-importance right-magnet"><i18n>word.date</i18n> [[formatDateL(response.modified)]]</em>
 					</div>
 				</article>
 			</div>

@@ -60,13 +60,9 @@
         <div class="row selectable-categories">
 
 
-            <figure ng-class="{ 'selected': newWord.category ==='various'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='various'">
-				<i class="various round sticker square-medium"></i>
+            <figure ng-class="{ 'selected': newWord.category === 'various'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='various'">
+                <i class="various round sticker square-medium"></i>
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.various</i18n></figcaption>
-			</figure>
-            <figure ng-class="{ 'selected': newWord.category === 'event'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='event'">
-                <i class="event round sticker square-medium"></i>
-                <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.event</i18n></figcaption>
             </figure>
             <figure ng-class="{ 'selected': newWord.category ==='outing'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='outing'">
 				<i class="outing round sticker square-medium"></i>
@@ -84,6 +80,10 @@
 				<i class="last-minute round sticker square-medium"></i>
                 <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.last-minute</i18n></figcaption>
 			</figure>
+            <figure ng-class="{ 'selected': newWord.category ==='event'}" class="centered-text cell inline reduce-block-six" ng-click="newWord.category ='event'">
+                <i class="event round sticker square-medium"></i>
+                <figcaption class="small-text reduce-block-eight"><i18n>word.parameter.category.event</i18n></figcaption>
+            </figure>
 
         </div>
     </step>

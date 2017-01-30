@@ -78,5 +78,6 @@
 	"word.filter.children": "Filtrer les mots par enfant",
 	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",
-	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataire. Ces élèves auront un droit de lecture sur le mot"
+	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataire. Ces élèves auront un droit de lecture sur le mot",
+	"tuto.correct.word": "Les destinataires ne seront pas notifiés des corrections apportées au mot"
 }

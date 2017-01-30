@@ -26,7 +26,7 @@
 
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.read</i18n>[[report.word.ackNumber]]/[[report.word.total]]</label>
-
+				<hr>
 				<div class="row notification" ng-repeat="wordWithAck in report.userWords.all | filter: ackFilter(true)">
 					<article>
 						<div class="row">
@@ -35,7 +35,7 @@
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook/annuaire#/[[wordWithAck.owner]]">[[wordWithAck.ownerName]]</a>
+									<a class="valid-color" href="/userbook/annuaire#/[[wordWithAck.owner]]">[[wordWithAck.ownerName]]</a>
 									<br><br>
 									<span><i18n>word.acknowledgment.users</i18n> <em ng-repeat="relative in wordWithAck.acknowledgments.all"> [[relative.parentName]]<label ng-if="!$last">, </label></em></span>
 								</p>
@@ -49,7 +49,7 @@
 
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.unread</i18n>[[report.word.total-report.word.ackNumber]]/[[report.word.total]]</label>
-
+				<hr>
 				<div class="row notification" ng-repeat="wordWithOutAck in report.userWords.all | filter: ackFilter(false)">
 					<article>
 						<div class="row">
@@ -58,7 +58,7 @@
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook/annuaire#/[[wordWithOutAck.owner]]" class="warning-text">[[wordWithOutAck.ownerName]]</a>
+									<a href="/userbook/annuaire#/[[wordWithOutAck.owner]]" class="alert-color">[[wordWithOutAck.ownerName]]</a>
 								</p>
 							</div>
 						</div>
@@ -97,7 +97,7 @@
 								</div>
 							</div>
 							<div class="notification-date">
-								<em class="low-importance right-magnet">[[response.sendingDate]]</em>
+								<em class="low-importance right-magnet"><i18n>word.date</i18n> [[formatDateL(response.modified)]]</em>
 							</div>
 							<hr class="underlined" ng-if="!$last">
 						</article>
