@@ -1,8 +1,8 @@
 {
     "schoolbook": "Carnet de liaison",
     "schoolbook.acknowledge": "Comfirmer de lecture d'un mot",
-    "schoolbook.response": "Répondre à un mot",
-    "schoolbook.publish": "Envoyer un mot",
+    "schoolbook.response": "Suivi d'un mot",
+    "schoolbook.publish": "Envoi d'un mot",
     "schoolbook.notify.response.intro": "a répondu au mot",
     "schoolbook.notify.response.modify.intro": "a modifié sa réponse au mot",
     "schoolbook.notify.response.link": "Accédez au suivi du mot en cliquant",
