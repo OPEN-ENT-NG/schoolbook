@@ -49,7 +49,10 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 		$scope.redirect= function(path){
-			$location.path(path);
+			if($location.path() != path)
+				$location.path(path);
+			else
+				location.reload();
 		}
 
 		let getChildren = function(){
