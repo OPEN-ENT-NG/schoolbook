@@ -61,8 +61,8 @@
 					<div bind-html="word.text"></div>
                     <hr>
 					<div class="row content-block">
-						<button class="right-magnet" ng-if="!word.containsAck()" ng-click="word.saveAck(selectedChild.id)"><i18n>word.acknowledge</i18n></button>
-						<button class="right-magnet" ng-if="word.reply && !word.containsResp()" ng-click="word.showInput = true; openCloseContent(word.responses)"><i18n>word.reply</i18n></button>
+						<button class="right-magnet" ng-if="!word.containsAck()" ng-click="$event.stopPropagation(); word.saveAck(selectedChild.id);"><i18n>word.acknowledge</i18n></button>
+						<button class="right-magnet" ng-if="word.reply && !word.containsResp()" ng-disabled="word.showInput" ng-click="$event.stopPropagation(); word.showInput = true; openCloseContent(word.responses)"><i18n>word.reply</i18n></button>
 					</div>
 				</div>
 
