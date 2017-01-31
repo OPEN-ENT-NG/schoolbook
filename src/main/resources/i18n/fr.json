@@ -31,7 +31,7 @@
 	"schoolbook.contrib":"Contribution",
 	"schoolbook.read":"Lecture",
 	"schoolbook.createWord": "Créer un mot",
-	"word.title.placeholder": "Titre du mot",
+	"word.title.placeholder": "Entrez le titre de votre mot",
 	"word.content": "Contenu du mot",
 	"word.recipient": "Destinataires",
 	"word.parameter": "Paramètres",
