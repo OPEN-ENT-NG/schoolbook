@@ -41,11 +41,11 @@ export class VisibleGroupUser extends Model {
         let that = this;
         http().get('/schoolbook/students/visibles').done((data) => {
             data.groups.forEach(function (group) {
-                that.groupOrUsers.push(new GroupOrUser(group.id, group.name, 'group'))
+                that.groupOrUsers.push(new GroupOrUser(group.id, group.name, 'group'), false)
             });
 
             data.users.forEach(function (user) {
-                that.groupOrUsers.push(new GroupOrUser(user.id, user.username, 'user'))
+                that.groupOrUsers.push(new GroupOrUser(user.id, user.username, 'user'), false)
             });
         });
     }
