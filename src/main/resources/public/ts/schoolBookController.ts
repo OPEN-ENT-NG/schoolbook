@@ -31,6 +31,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			viewReport: function (params) {
 				$scope.report = new Report(params.wordId, function(){
 					template.open('userView', 'word-report');
+					window.scrollTo(0,0);
 				}, function(){ $scope.redirect('/list')});
 			},
 			viewList: function (params) {
