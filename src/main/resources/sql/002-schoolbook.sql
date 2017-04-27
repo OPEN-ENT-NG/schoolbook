@@ -1,0 +1,2 @@
+ALTER TABLE schoolbook.users
+ADD COLUMN deleted BOOLEAN DEFAULT FALSE;
