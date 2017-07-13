@@ -22,7 +22,7 @@
 
 	<div ng-if="report.view === 'ack'" class="tabs-content">
 		<hr>
-		<div class="flex-row flex-start horizontal-spacing-twice vertical-spacing-twice">
+		<div class="flex-row align-start horizontal-spacing-twice vertical-spacing-twice">
 
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.read</i18n>[[report.word.ackNumber]]/[[report.word.total]]</label>
@@ -75,7 +75,7 @@
 		<div class="horizontal-spacing-twice vertical-spacing-twice">
 			<section class="row horizontal-spacing-twice">
 
-				<div class="info reduce-block-eight flex-row flex-center justify-center nine margin-auto" ng-if="report.word.respNumber == 0">
+				<div class="info reduce-block-eight flex-row align-center justify-center nine margin-auto" ng-if="report.word.respNumber == 0">
 					<i class="schoolbook horizontal-spacing-twice"></i>
 					<span class="left-text vertical-spacing-twice eight">
 						<b class="medium-text">
@@ -84,7 +84,7 @@
 					</span>
 				</div>
 				<div ng-if="report.word.respNumber > 0">
-					<div class="flex-row flex-start" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
+					<div class="flex-row align-start" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
 						<figure class="centered-text no-margin">
 							<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.owner]]?thumbnail=100x100">
 							<br>
