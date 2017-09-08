@@ -151,13 +151,13 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		};
 
 		$scope.formatDate = function(date){
-			return moment(date).utc().local().format('dddd LL');
+			return moment.utc(date).local().format('dddd LL');
 		};
 		$scope.formatDateL= function(date){
-			return moment(date).utc().local().format('L');
+			return moment.utc(date).local().format('L');
 		};
 		$scope.formatDateDD= function(date){
-			return moment(date).utc().local().format('DD');
+			return moment.utc(date).local().format('DD');
 		};
 	}
 	]);
