@@ -10,7 +10,7 @@
 	<div class="twelve tabs heading-tabs">
 		<header class="horizontal-spacing-twice" ng-class="{selected: report.view === 'ack', twelve: !report.word.reply}">
 			<a href="" ng-click="report.view='ack'">
-				<span><i class="eye"></i><i18n>word.read</i18n><b> [[report.word.ackNumber]]/[[report.word.total]] </b><i18n>word.students</i18n></span>
+				<span><i class="eye"></i> <b>[[report.word.ackNumber]]/[[report.word.total]]</b> <i18n>word.read</i18n></span>
 			</a>
 		</header>
 		<header class="horizontal-spacing-twice" ng-class="{selected: report.view === 'resp'}" ng-if="report.word.reply">
