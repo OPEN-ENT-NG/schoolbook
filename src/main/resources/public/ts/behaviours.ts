@@ -1,7 +1,6 @@
 declare var Behaviours: any;
 declare var http: any;
 declare var model: any;
-declare var _:any;
 
 var schoolbookResources = {}
 

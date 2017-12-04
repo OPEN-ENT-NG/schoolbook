@@ -1,7 +1,5 @@
-import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore/entcore';
-import { _ } from 'entcore/libs/underscore/underscore';
-import { moment } from 'entcore/libs/moment/moment';
-import { $ } from "entcore/libs/jquery/jquery";
+import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore';
+import { moment } from 'entcore';
 
 let parseAndNotifyError = function (error) {
     if (error.status == 400) {
@@ -33,7 +31,7 @@ export class VisibleGroupUser extends Model {
 
     constructor() {
         super();
-        this.collection(GroupOrUser);
+        (this as Model).collection(GroupOrUser);
         this.sync();
     }
 
@@ -167,7 +165,7 @@ export class NewWord extends Word {
     }
 
     private cleanGroupOrUser(list) {
-        _.forEach(list, function(item) {
+        list.forEach(function(item) {
             delete item.type;
         });
         return list;
@@ -247,9 +245,9 @@ export class UserWord extends Word {
         delete data.owner_name;
         super(data);
         this.userResponse = new Response({});
-        this.collection(Response);
+        (this as Model).collection(Response);
         this.responses.load((data.responses) ? data.responses : []);
-        this.collection(Acknowledgment);
+        (this as Model).collection(Acknowledgment);
         this.acknowledgments.load((data.acknowledgments) ? data.acknowledgments : []);
     }
 
@@ -355,7 +353,7 @@ export class Report extends Model {
 
     constructor(wordId, resolveCallback?: Function, rejectCallback?: Function){
         super();
-        this.collection(UserWord);
+        (this as Model).collection(UserWord);
         this.loadReport(wordId).then((bool) => {
             if(bool)
                 resolveCallback();
@@ -387,7 +385,7 @@ export class SchoolBook extends Model{
 
     constructor(){
         super();
-        this.collection(Word);
+        (this as Model).collection(Word);
         this.clearWords();
     }
 

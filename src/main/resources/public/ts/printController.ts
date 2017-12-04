@@ -1,7 +1,5 @@
-import { routes, model, ng } from 'entcore/entcore';
+import { routes, model, ng } from 'entcore';
 import { OwnerWord } from './model';
-import { $ } from "entcore/libs/jquery/jquery";
-import { _ } from 'entcore/libs/underscore/underscore';
 
 export let printController = ng.controller('PrintController', [
 	'$scope', 'route', 'model',

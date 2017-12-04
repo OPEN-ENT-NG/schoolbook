@@ -32,3 +32,6 @@ developer.id
 **/template/entcore
 **/temp
 **/dist
+node_modules
+src/main/resources/view
+rev-manifest.json

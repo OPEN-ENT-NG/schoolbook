@@ -1,8 +1,6 @@
-import { notify, idiom as lang, template, routes, model, ng } from 'entcore/entcore';
+import { notify, idiom as lang, template, routes, model, ng } from 'entcore';
 import { schoolBook, Word, NewWord, VisibleGroupUser, Report } from './model';
-import { $ } from "entcore/libs/jquery/jquery";
-import { moment } from 'entcore/libs/moment/moment';
-import { _ } from 'entcore/libs/underscore/underscore';
+import { moment } from 'entcore';
 
 export let schoolBookController = ng.controller('SchoolBookController', [
 	'$scope', 'route', 'model', '$location',
