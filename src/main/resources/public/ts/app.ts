@@ -7,6 +7,9 @@ routes.define(function ($routeProvider) {
         .when('/report/:wordId', {
             action: 'viewReport'
         })
+        .when('/word/:wordId', {
+            action: 'viewList'
+        })
         .when('/list', {
             action: 'viewList'
         })
