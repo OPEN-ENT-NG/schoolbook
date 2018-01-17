@@ -23,19 +23,19 @@
 
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.groups</i18n></h4>
-                <label class="chip removable block" data-ng-repeat="group in newWord.selectedGroups" data-ng-click="newWord.removeGroupOrUserItem(group)">
-					<i class="close"></i>
-					<span class="right-magnet cell-ellipsis">[[group.name]]</span>
-				</label>
+                <label class="chip removable block" data-ng-repeat="group in newWord.selectedGroups">
+                    <i class="close right-magnet" data-ng-click="newWord.removeGroupOrUserItem(group)"></i>
+                    <span class="cell-ellipsis block">[[group.name]]</span>
+                </label>
                 <div class="small-text" data-ng-if="newWord.selectedGroups.length === 0">
                     <i18n>word.add.groups.empty</i18n>
                 </div>
             </div>
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.users</i18n></h4>
-                <label class="chip removable block" data-ng-repeat="user in newWord.selectedUsers" data-ng-click="newWord.removeGroupOrUserItem(user)">
-					<i class="close"></i>
-					<span class="right-magnet cell-ellipsis">[[user.name]]</span>
+                <label class="chip removable block" data-ng-repeat="user in newWord.selectedUsers">
+                    <i class="close right-magnet" data-ng-click="newWord.removeGroupOrUserItem(user)"></i>
+                    <span class="cell-ellipsis block">[[user.name]]</span>
 				</label>
                 <div class="small-text" data-ng-if="newWord.selectedUsers.length === 0">
                     <i18n>word.add.users.empty</i18n>
