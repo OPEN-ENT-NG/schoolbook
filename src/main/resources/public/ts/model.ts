@@ -121,9 +121,11 @@ export class NewWord extends Word {
 
     selectGroupOrUserItem(selected:GroupOrUser) {
         if (selected.type == 'group') {
-            this.selectedGroups.push(selected);
+            if(this.selectedGroups.indexOf(selected) < 0)
+                this.selectedGroups.push(selected);
         } else {
-            this.selectedUsers.push(selected);
+            if(this.selectedUsers.indexOf(selected) < 0)
+                this.selectedUsers.push(selected);
         }
     }
 
@@ -285,6 +287,7 @@ export class UserWord extends Word {
         return{
             text: comment,
             studentId: studentId
+
         }
     }
 
