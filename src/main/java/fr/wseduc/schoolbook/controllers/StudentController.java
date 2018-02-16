@@ -11,10 +11,10 @@ import fr.wseduc.webutils.http.Renders;
 import fr.wseduc.webutils.request.RequestUtils;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.http.HttpServerRequest;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 public class StudentController extends BaseController {
 
@@ -55,18 +55,18 @@ public class StudentController extends BaseController {
 					RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
 						@Override
 						public void handle(final JsonObject param) {
-							final JsonArray groupIds = param.getArray("groupIds", new JsonArray());
-							final JsonArray userIds = param.getArray("userIds", new JsonArray());
+							final JsonArray groupIds = param.getJsonArray("groupIds", new JsonArray());
+							final JsonArray userIds = param.getJsonArray("userIds", new JsonArray());
 
 							if (groupIds.size() > 0) {
 								StudentUtils.countStudentMembers(eb, user.getUserId(), groupIds, userIds, new Handler<Long>() {
 									@Override
 									public void handle(Long count) {
-										Renders.renderJson(request, new JsonObject().putNumber("countUser", count));
+										Renders.renderJson(request, new JsonObject().put("countUser", count));
 									}
 								});
 							} else {
-								Renders.renderJson(request, new JsonObject().putNumber("countUser", userIds.size()));
+								Renders.renderJson(request, new JsonObject().put("countUser", userIds.size()));
 							}
 						}
 					});

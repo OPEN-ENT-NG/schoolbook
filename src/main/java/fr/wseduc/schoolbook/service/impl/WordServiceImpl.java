@@ -7,11 +7,11 @@ import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.core.logging.Logger;
-import org.vertx.java.core.logging.impl.LoggerFactory;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 
 public class WordServiceImpl implements WordService {
 	private final Sql sql;
@@ -26,7 +26,7 @@ public class WordServiceImpl implements WordService {
 	@Override
 	public void publish(final JsonObject word, final UserInfos user, final Handler<Either<String, JsonObject>> handler) {
 
-		final JsonArray usersJa = word.getArray("globalUsers");
+		final JsonArray usersJa = word.getJsonArray("globalUsers");
 		final String queryNewWordId = "SELECT nextval('" + schema + "word_id_seq') as id";
 		sql.raw(queryNewWordId, SqlResult.validUniqueResultHandler(new Handler<Either<String, JsonObject>>() {
 			@Override
@@ -41,7 +41,7 @@ public class WordServiceImpl implements WordService {
 						@Override
 						public void handle(Either<String, JsonObject> event) {
 							if (event.isRight()) {
-								handler.handle(new Either.Right<String, JsonObject>(new JsonObject().putNumber("id", wordId)));
+								handler.handle(new Either.Right<String, JsonObject>(new JsonObject().put("id", wordId)));
 							} else {
 								handler.handle(new Either.Left<String, JsonObject>(event.left().getValue()));
 							}
@@ -59,17 +59,19 @@ public class WordServiceImpl implements WordService {
 	private void createWord(final SqlStatementsBuilder s, final Long wordId, JsonObject word, UserInfos user) {
 
 		final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
-		s.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
+		s.prepared(mergeUserQuery, new JsonArray().add(user.getUserId()).add(user.getUsername()));
 
 		final String query = "INSERT INTO " + schema + "word (id, title, text, reply, category, owner, sending_groups) " +
 				"VALUES (?,?,?,?,?,?,?::jsonb)";
 
-		final JsonArray groups = word.getArray("groupList", null);
+		final JsonArray groups = word.getJsonArray("groupList", null);
 
 		final JsonArray values = new JsonArray();
-		values.addNumber(wordId).addString(word.getString("title")).addString(word.getString("text"))
-				.addBoolean(word.getBoolean("reply")).addString(word.getString("category")).addString(user.getUserId())
-				.add((groups != null && groups.size() != 0) ? groups : null);
+		values.add(wordId).add(word.getString("title")).add(word.getString("text"))
+				.add(word.getBoolean("reply"))
+				.add(word.getString("category"))
+				.add(user.getUserId())
+				.add(groups);
 		s.prepared(query, values);
 	}
 
@@ -82,8 +84,8 @@ public class WordServiceImpl implements WordService {
 			final JsonObject joUser =  (JsonObject) user;
 			JsonArray mergeUserValues = new JsonArray();
 			JsonArray userRecipientValues = new JsonArray();
-			mergeUserValues.addString(joUser.getString("id")).addString(joUser.getString("name"));
-			userRecipientValues.addNumber(wordId).addString(joUser.getString("id"));
+			mergeUserValues.add(joUser.getString("id")).add(joUser.getString("name"));
+			userRecipientValues.add(wordId).add(joUser.getString("id"));
 			s.prepared(mergeUserQuery, mergeUserValues);
 			s.prepared(userRecipientQuery, userRecipientValues);
 		}
@@ -95,7 +97,7 @@ public class WordServiceImpl implements WordService {
 		String query = getWordQuery(null);
 
 		final JsonArray values = new JsonArray();
-		values.addString(ownerId).addNumber(pagingSize).addNumber(offset);
+		values.add(ownerId).add(pagingSize).add(offset);
 
 		sql.prepared(query, values, SqlResult.validResultHandler(handler));
 	}
@@ -134,7 +136,7 @@ public class WordServiceImpl implements WordService {
 				" LIMIT ? OFFSET ?";
 
 		final JsonArray values = new JsonArray();
-		values.addString(studentId).addNumber(pagingSize).addNumber(offset);
+		values.add(studentId).add(pagingSize).add(offset);
 
 		sql.prepared(query, values, SqlResult.validResultHandler(handler, "responses", "acknowledgments"));
 	}
@@ -167,8 +169,8 @@ public class WordServiceImpl implements WordService {
 								final JsonObject word = event.right().getValue();
 
 								final JsonObject result = new JsonObject();
-								result.putObject("word", word);
-								result.putArray("report", report);
+								result.put("word", word);
+								result.put("report", report);
 
 								handler.handle(new Either.Right<String, JsonObject>(result));
 

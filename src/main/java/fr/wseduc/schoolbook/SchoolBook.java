@@ -14,7 +14,7 @@ public class SchoolBook extends BaseServer {
 	public final static String RESPONSE_TABLE = "response";
 
 	@Override
-	public void start() {
+	public void start() throws Exception {
 		super.start();
 
 		setRepositoryEvents(new SchoolBookRepositoryEvents());

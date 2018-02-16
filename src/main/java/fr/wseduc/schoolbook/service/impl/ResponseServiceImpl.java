@@ -7,11 +7,11 @@ import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.core.logging.Logger;
-import org.vertx.java.core.logging.impl.LoggerFactory;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 
 import static org.entcore.common.sql.Sql.parseId;
 import static org.entcore.common.sql.SqlResult.validRowsResultHandler;
@@ -32,7 +32,7 @@ public class ResponseServiceImpl implements ResponseService{
 
         final SqlStatementsBuilder builder = new SqlStatementsBuilder();
         final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
-        builder.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
+        builder.prepared(mergeUserQuery, new JsonArray().add(user.getUserId()).add(user.getUsername()));
 
         final Object wId = Sql.parseId(wordId);
 
@@ -63,12 +63,12 @@ public class ResponseServiceImpl implements ResponseService{
                             if (!(o instanceof JsonArray)) continue;
                             final JsonArray ra = (JsonArray) o;
                             if (ra.size() > 0) {
-                                if (!(ra.get(0) instanceof JsonObject)) continue;
-                                final JsonObject ro = ra.get(0);
-                                if (ro.containsField("response_id")) {
-                                    joResult.putNumber("response_id", ro.getNumber("response_id"));
-                                } else if (ro.containsField("acknowledgment_id")) {
-                                    joResult.putNumber("acknowledgment_id", ro.getNumber("acknowledgment_id"));
+                                if (!(ra.getJsonObject(0) instanceof JsonObject)) continue;
+                                final JsonObject ro = ra.getJsonObject(0);
+                                if (ro.containsKey("response_id")) {
+                                    joResult.put("response_id", ro.getInteger("response_id"));
+                                } else if (ro.containsKey("acknowledgment_id")) {
+                                    joResult.put("acknowledgment_id", ro.getInstant("acknowledgment_id"));
                                 }
                             }
                         }
@@ -91,7 +91,7 @@ public class ResponseServiceImpl implements ResponseService{
         final String query =
                 "UPDATE " + schema + "response SET comment = ?, modified = timezone('utc'::text, now()) WHERE id = ?";
 
-        sql.prepared(query, new JsonArray().addString(text).add(parseId(id)), validRowsResultHandler(handler));
+        sql.prepared(query, new JsonArray().add(text).add(parseId(id)), validRowsResultHandler(handler));
     }
 
 }

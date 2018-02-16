@@ -8,11 +8,11 @@ import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.core.logging.Logger;
-import org.vertx.java.core.logging.impl.LoggerFactory;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 
 public class AcknowledgeServiceImpl implements AcknowledgeService{
 
@@ -29,7 +29,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService{
                        final Handler<Either<String, JsonObject>> handler) {
         final SqlStatementsBuilder builder = new SqlStatementsBuilder();
         final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
-        builder.prepared(mergeUserQuery, new JsonArray().addString(user.getUserId()).addString(user.getUsername()));
+        builder.prepared(mergeUserQuery, new JsonArray().add(user.getUserId()).add(user.getUsername()));
 
         String query =
                 "INSERT INTO " + schema + "acknowledgment (owner, word_id, student_id) VALUES (?,?,?) returning id";

@@ -18,16 +18,15 @@ import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.sql.OwnerOnly;
 import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.http.HttpServerRequest;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
-import static org.entcore.common.http.response.DefaultResponseHandler.notEmptyResponseHandler;
 import static org.entcore.common.user.UserUtils.getUserInfos;
 
 public class RelationController extends ControllerHelper {
@@ -41,7 +40,7 @@ public class RelationController extends ControllerHelper {
 		this.acknowledgeService = new AcknowledgeServiceImpl();
 
 		this.wordCrudService = new SqlCrudService(SchoolBook.SCHEMA, SchoolBook.WORD_TABLE, null,
-				new JsonArray().addString("title").addString("owner"), null);
+				new JsonArray().add("title").add("owner"), null);
 	}
 
 	@Post("/relation/reply/:wordId")
@@ -83,7 +82,7 @@ public class RelationController extends ControllerHelper {
 													Renders.renderJson(request, event.right().getValue());
 												} else {
 													JsonObject error = new JsonObject()
-															.putString("error", event.left().getValue());
+															.put("error", event.left().getValue());
 													Renders.renderJson(request, error, 400);
 												}
 											}
@@ -143,7 +142,7 @@ public class RelationController extends ControllerHelper {
 													Renders.renderJson(request, event.right().getValue());
 												} else {
 													JsonObject error = new JsonObject()
-															.putString("error", event.left().getValue());
+															.put("error", event.left().getValue());
 													Renders.renderJson(request, error, 400);
 												}
 											}
@@ -194,7 +193,7 @@ public class RelationController extends ControllerHelper {
 											Renders.renderJson(request, event.right().getValue());
 										} else {
 											JsonObject error = new JsonObject()
-													.putString("error", event.left().getValue());
+													.put("error", event.left().getValue());
 											Renders.renderJson(request, error, 400);
 										}
 									}
@@ -226,14 +225,14 @@ public class RelationController extends ControllerHelper {
 
 		if (NotificationType.RESPONSE.equals(notificationType) || NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
 			notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
-				params.putString("resourceUri", "/schoolbook#/report/" + resourceId);
+				params.put("resourceUri", "/schoolbook#/report/" + resourceId);
 		} else {
 			notificationName = "acknowledge";
 		}
 
-		params.putString("wordTitle", wordTitle);
-		params.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
-		params.putString("username", user.getUsername());
+		params.put("wordTitle", wordTitle);
+		params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
+		params.put("username", user.getUsername());
 
 		this.notification.notifyTimeline(request, "schoolbook." + notificationName, user, recipients, resourceId, params);
 	}

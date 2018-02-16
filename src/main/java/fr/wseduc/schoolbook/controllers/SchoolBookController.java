@@ -36,13 +36,13 @@ import org.entcore.common.http.filter.sql.OwnerOnly;
 import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.Vertx;
-import org.vertx.java.core.http.HttpServerRequest;
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpServerRequest;
 import org.vertx.java.core.http.RouteMatcher;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.platform.Container;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+
 
 import java.util.*;
 
@@ -59,9 +59,9 @@ public class SchoolBookController extends ControllerHelper {
 	private final SqlCrudService crudService;
 
 	@Override
-	public void init(Vertx vertx, Container container, RouteMatcher rm,
+	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
 					 Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
-		super.init(vertx, container, rm, securedActions);
+		super.init(vertx, config, rm, securedActions);
 		eventStore = EventStoreFactory.getFactory().getEventStore(SchoolBook.class.getSimpleName());
 	}
 
@@ -170,15 +170,15 @@ public class SchoolBookController extends ControllerHelper {
 						@Override
 						public void handle(final JsonObject word) {
 
-							final JsonArray usersJa = word.getArray("userList", new JsonArray());
-							final JsonArray groupsJa = word.getArray("groupList", new JsonArray());
+							final JsonArray usersJa = word.getJsonArray("userList", new JsonArray());
+							final JsonArray groupsJa = word.getJsonArray("groupList", new JsonArray());
 
 							if (groupsJa.size() > 0) {
 								//find group member
 								JsonArray groupIds = new JsonArray();
 								for (int i = 0; i < groupsJa.size(); i++) {
-									if (!(groupsJa.get(i) instanceof JsonObject)) continue;
-									groupIds.addString(groupsJa.<JsonObject>get(i).getString("id"));
+									if (!(groupsJa.getJsonObject(i) instanceof JsonObject)) continue;
+									groupIds.add(groupsJa.<JsonObject>getJsonObject(i).getString("id"));
 								}
 
 								StudentUtils.findStudentMembers(eb, user.getUserId(), groupIds, new Handler<JsonArray>() {
@@ -195,7 +195,7 @@ public class SchoolBookController extends ControllerHelper {
 													//members of groups
 													safeUsersCollections(membersJa, usersSafe, userIds);
 
-													word.putArray("globalUsers", usersSafe);
+													word.put("globalUsers", usersSafe);
 													publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
 
 												} else {
@@ -211,7 +211,7 @@ public class SchoolBookController extends ControllerHelper {
 								final Set<String> userIds = new HashSet<String>();
 								safeUsersCollections(usersJa, usersSafe, userIds);
 
-								word.putArray("globalUsers", usersSafe);
+								word.put("globalUsers", usersSafe);
 								publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
 							}
 						}
@@ -250,8 +250,8 @@ public class SchoolBookController extends ControllerHelper {
 
 	private void safeUsersCollections(JsonArray usersParam, JsonArray usersSafe, Set<String> userIds) {
 		for (int i=0;i<usersParam.size();i++) {
-			if (!(usersParam.get(i) instanceof JsonObject)) continue;
-			final JsonObject joUser = usersParam.<JsonObject>get(i);
+			if (!(usersParam.getJsonObject(i) instanceof JsonObject)) continue;
+			final JsonObject joUser = usersParam.<JsonObject>getJsonObject(i);
 			final String currentUserId = joUser.getString("id");
 			if (!userIds.contains(currentUserId)) {
 				userIds.add(currentUserId);
@@ -266,15 +266,15 @@ public class SchoolBookController extends ControllerHelper {
 				@Override
 				public void handle(Either<String, JsonObject> event) {
 					if (event.isRight()) {
-						final String wordId = event.right().getValue().getNumber("id").toString();
+						final String wordId = event.right().getValue().getLong("id").toString();
 						StudentUtils.findRelative(eb, user.getUserId(), new JsonArray(new ArrayList(userIds)), new Handler<JsonArray>() {
 							@Override
 							public void handle(JsonArray relatives) {
 								if (relatives != null && relatives.size() > 0) {
 									final List<String> relativeRecipient = new ArrayList<String>();
 									for (int i = 0; i < relatives.size(); i++) {
-										if (!(relatives.get(i) instanceof JsonObject)) continue;
-										relativeRecipient.add(relatives.<JsonObject>get(i).getString("id"));
+										if (!(relatives.getJsonObject(i) instanceof JsonObject)) continue;
+										relativeRecipient.add(relatives.<JsonObject>getJsonObject(i).getString("id"));
 									}
 
 									userIds.addAll(relativeRecipient);
@@ -303,10 +303,10 @@ public class SchoolBookController extends ControllerHelper {
 	private void sendNotification(final HttpServerRequest request, final String resourceId,
 	                              final UserInfos user, final List<String> recipientSet, final String wordTitle) {
 		final JsonObject params = new JsonObject()
-				.putString("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
-				.putString("username", user.getUsername())
-				.putString("wordTitle", wordTitle)
-				.putString("resourceUri", "/schoolbook#/word/" + resourceId);
+				.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
+				.put("username", user.getUsername())
+				.put("wordTitle", wordTitle)
+				.put("resourceUri", "/schoolbook#/word/" + resourceId);
 
 		this.notification.notifyTimeline(request,"schoolbook.publish", user, recipientSet, null, params);
 	}

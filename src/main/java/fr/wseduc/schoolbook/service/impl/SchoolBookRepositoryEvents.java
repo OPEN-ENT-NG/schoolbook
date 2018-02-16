@@ -6,11 +6,11 @@ import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.RepositoryEvents;
-import org.vertx.java.core.Handler;
-import org.vertx.java.core.json.JsonArray;
-import org.vertx.java.core.json.JsonObject;
-import org.vertx.java.core.logging.Logger;
-import org.vertx.java.core.logging.impl.LoggerFactory;
+import io.vertx.core.Handler;
+import io.vertx.core.json.JsonArray;
+import io.vertx.core.json.JsonObject;
+import io.vertx.core.logging.Logger;
+import io.vertx.core.logging.LoggerFactory;
 
 public class SchoolBookRepositoryEvents implements RepositoryEvents{
 
@@ -42,15 +42,15 @@ public class SchoolBookRepositoryEvents implements RepositoryEvents{
 
         SqlStatementsBuilder builder = new SqlStatementsBuilder();
 
-        builder.prepared("DELETE FROM schoolbook.word WHERE owner IN" + Sql.listPrepared(userIds.toArray()), userIds);
+        builder.prepared("DELETE FROM schoolbook.word WHERE owner IN" + Sql.listPrepared(userIds.getList()), userIds);
 
         builder.prepared("DELETE FROM schoolbook.users AS u" +
                 " WHERE NOT EXISTS (SELECT 1 FROM schoolbook.acknowledgment WHERE owner = u.id OR student_id = u.id)" +
                 " AND NOT EXISTS (SELECT 1 FROM schoolbook.response WHERE owner = u.id OR student_id = u.id)" +
                 " AND NOT EXISTS (SELECT 1 FROM schoolbook.word_user_recipient WHERE user_id=u.id)" +
-                " AND id IN" + Sql.listPrepared(userIds.toArray()), userIds);
+                " AND id IN" + Sql.listPrepared(userIds.getList()), userIds);
 
-        builder.prepared("UPDATE schoolbook.users SET deleted = true WHERE id IN " + Sql.listPrepared(userIds.toArray()), userIds);
+        builder.prepared("UPDATE schoolbook.users SET deleted = true WHERE id IN " + Sql.listPrepared(userIds.getList()), userIds);
 
         Sql.getInstance().transaction(builder.build(), SqlResult.validRowsResultHandler(new Handler<Either<String, JsonObject>>() {
             @Override
