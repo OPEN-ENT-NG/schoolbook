@@ -68,7 +68,7 @@ public class ResponseServiceImpl implements ResponseService{
                                 if (ro.containsKey("response_id")) {
                                     joResult.put("response_id", ro.getInteger("response_id"));
                                 } else if (ro.containsKey("acknowledgment_id")) {
-                                    joResult.put("acknowledgment_id", ro.getInstant("acknowledgment_id"));
+                                    joResult.put("acknowledgment_id", ro.getLong("acknowledgment_id"));
                                 }
                             }
                         }
