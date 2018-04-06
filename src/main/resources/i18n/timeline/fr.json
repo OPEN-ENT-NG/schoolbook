@@ -3,6 +3,7 @@
     "schoolbook.acknowledge": "Confirmer de lecture d'un mot",
     "schoolbook.response": "Suivi d'un mot",
     "schoolbook.publish": "Envoi d'un mot",
+    "schoolbook.push.notif.publish": "Nouveau mot",
     "schoolbook.notify.response.intro": "a répondu au mot",
     "schoolbook.notify.response.modify.intro": "a modifié sa réponse au mot",
     "schoolbook.notify.response.link": "Accédez au suivi du mot en cliquant",
