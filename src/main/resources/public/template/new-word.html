@@ -23,20 +23,22 @@
 
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.groups</i18n></h4>
-                <label class="chip removable block" data-ng-repeat="group in newWord.selectedGroups">
-                    <i class="close right-magnet" data-ng-click="newWord.removeGroupOrUserItem(group)"></i>
-                    <span class="cell-ellipsis block">[[group.name]]</span>
-                </label>
+                <contact-chip class="block relative removable" 
+                    ng-model="group"
+                    action="newWord.removeGroupOrUserItem(group)"
+                    data-ng-repeat="group in newWord.selectedGroups">
+                </contact-chip>
                 <div class="small-text" data-ng-if="newWord.selectedGroups.length === 0">
                     <i18n>word.add.groups.empty</i18n>
                 </div>
             </div>
             <div class="row horizontal-spacing">
                 <h4><i18n>word.add.users</i18n></h4>
-                <label class="chip removable block" data-ng-repeat="user in newWord.selectedUsers">
-                    <i class="close right-magnet" data-ng-click="newWord.removeGroupOrUserItem(user)"></i>
-                    <span class="cell-ellipsis block">[[user.name]]</span>
-				</label>
+                <contact-chip class="block relative removable" 
+                    ng-model="user"
+                    action="newWord.removeGroupOrUserItem(user)"
+                    data-ng-repeat="user in newWord.selectedUsers">
+                </contact-chip>
                 <div class="small-text" data-ng-if="newWord.selectedUsers.length === 0">
                     <i18n>word.add.users.empty</i18n>
                 </div>
