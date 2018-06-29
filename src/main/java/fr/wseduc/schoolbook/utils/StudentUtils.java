@@ -97,7 +97,7 @@ public final class StudentUtils {
 					public void handle(JsonArray visibleManualGroups) {
 						addResultInacceptLanguage(visibleManualGroups, acceptLanguage, groups);
 
-						final String customUser = "WHERE profile.name = {profileName} RETURN distinct visibles.id as id, visibles.displayName as username";
+						final String customUser = "WHERE profile.name = {profileName} RETURN distinct visibles.id as id, visibles.displayName as username, HEAD(visibles.profiles) as profile";
 
 						findVisibleUsers(eb, userId, true, customUser, equalsProfilParam, new Handler<JsonArray>() {
 							@Override
