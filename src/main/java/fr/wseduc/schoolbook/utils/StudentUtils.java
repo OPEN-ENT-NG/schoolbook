@@ -58,17 +58,12 @@ public final class StudentUtils {
 			final String customReturn =
 					"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
 							whereQuery +
-							"RETURN DISTINCT count(visibles) as countUser ";
+							"RETURN DISTINCT visibles ";
 
 			findVisibleUsers(eb, userId, true, customReturn, params, new Handler<JsonArray>() {
 				@Override
 				public void handle(JsonArray event) {
-					Long result = 0L;
-					if (event.size() == 1) {
-						result = countUserId + event.getJsonObject(0).getLong("countUser");
-					}
-
-					handler.handle(result);
+					handler.handle(Long.valueOf(countUserId + event.size()));
 				}
 			});
 		} else {
