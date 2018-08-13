@@ -30,9 +30,9 @@
 	"schoolbook.owner.noWord": "Vous n'avez échangé aucun mot pour le moment. Cliquez sur \"Créer un mot\" pour envoyer votre premier mot.",
 	"schoolbook.other.noWord": "Il n'y a pas encore de mot à consulter !",
 	"schoolbook.words.order": "Les messages les plus récents s'afficheront en haut de la liste.",
-	"schoolbook.manager":"Gestion,",
-	"schoolbook.contrib":"Contribution,",
-	"schoolbook.read":"Lecture,",
+	"schoolbook.manager":"Gestion",
+	"schoolbook.contrib":"Contribution",
+	"schoolbook.read":"Lecture",
 	"schoolbook.createWord": "Créer un mot",
 	"word.title.placeholder": "Entrez le titre de votre mot",
 	"word.content": "Contenu du mot",
@@ -78,5 +78,13 @@
 	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",
 	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataires. <br/> Ces élèves auront un droit de lecture sur le mot. <br/> Lors de l'ajout d'un groupe manuel, seuls les élèves sont sélectionnés.",
-	"tuto.correct.word": "Les destinataires ne seront pas notifiés des corrections apportées au mot"
+	"tuto.correct.word": "Les destinataires ne seront pas notifiés des corrections apportées au mot",
+	"schoolbook.words.all": "Tous les mots",
+	"schoolbook.words.mine": "Mes mots créés",
+	"schoolbook.words.shared": "Les mots partagés",
+	"schoolbook.report.word.author": "Par",
+	"schoolbook.word.resend": "Rappel de lecture",
+	"schoolbook.resend.success": "Un rappel de lecture a été envoyé aux responsables qui n'ont pas lu le mot",
+	"schoolbook.resend.failed": "Une erreur a empêché l'envoi du rappel de lecture",
+	"schoolbook.owner.noWord.shared": "Personne n'a partagé de mots avec vous pour le moment. Cliquez sur \"Créer un mot\" pour envoyer votre premier mot."
 }

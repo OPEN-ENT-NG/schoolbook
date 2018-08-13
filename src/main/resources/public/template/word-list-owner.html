@@ -1,5 +1,23 @@
 <div class="row">
     <button class="right-magnet" ng-click="initNewWord()"><i18n>schoolbook.createWord</i18n></button>
+    <hr/>
+    <div class="twelve tabs heading-tabs">
+        <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Any)}">
+            <a href="" ng-click="updateFilter(filters.Any)">
+                <span><i18n>schoolbook.words.all</i18n></span>
+            </a>
+        </header>
+        <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Owned)}">
+            <a href="" ng-click="updateFilter(filters.Owned)">
+                <span><i18n>schoolbook.words.mine</i18n></span>
+            </a>
+        </header>
+        <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Shared)}">
+            <a href="" ng-click="updateFilter(filters.Shared)">
+                <span><i18n>schoolbook.words.shared</i18n></span>
+            </a>
+        </header>
+    </div>
 </div>
 
 <div ng-if="!words.all || words.length() == 0">
@@ -10,8 +28,11 @@
         <i class="schoolbook horizontal-spacing-twice"></i>
 
         <span class="left-text vertical-spacing-twice eight">
-            <b class="medium-text">
-             <i18n>schoolbook.owner.noWord</i18n>
+            <b class="medium-text" ng-if="!isCurrentFilter(filters.Shared)">
+                <i18n>schoolbook.owner.noWord</i18n>
+            </b>
+            <b class="medium-text" ng-if="isCurrentFilter(filters.Shared)">
+                <i18n>schoolbook.owner.noWord.shared</i18n>
             </b>
         </span>
 
@@ -21,8 +42,6 @@
 
 
 <div ng-repeat="word in words.all" bottom-scroll="loadWords()">
-
-
     <div class="flex-row align-start reduce-block-eight">
 
         <article class="vertical-card three">
@@ -67,46 +86,61 @@
              </div>
 
              <plus class="right-magnet">
-                 <button ng-click="word.wordEditing = true"><i18n>correct</i18n></button>
-                 <button ng-click="word.showPrint = true"><i18n>print</i18n></button>
-                 <button ng-click="word.showConfirmRemove = true"><i18n>remove</i18n></button>
+                <authorize name="correctWord" resource="word">
+                    <button ng-click="word.wordEditing = true"><i18n>correct</i18n></button>
+                </authorize>
+                <authorize name="shareWord" resource="word">
+                    <button ng-click="word.showShare = true"><i18n>share</i18n></button>
+                </authorize>
+                <authorize name="printWord" resource="word">
+                    <button ng-click="word.showPrint = true"><i18n>print</i18n></button>
+                </authorize>
+                <authorize name="removeWord" resource="word">
+                    <button ng-click="word.showConfirmRemove = true"><i18n>remove</i18n></button>
+                </authorize>
              </plus>
-             <button class="right-magnet" ng-click="redirect('/report/' + word.id)"> <i18n>word.report</i18n></button>
+             <authorize name="reportWord" resource="word">
+                <button class="right-magnet" ng-click="redirect('/report/' + word.id)"> <i18n>word.report</i18n></button>
+             </authorize>
          </div>
 
      </section>
      <section ng-if="word.wordEditing">
-        <p class="info tuto reduce-block-eight">
-            <b><i18n>tuto.correct.word</i18n></b>
-         </p>
-       <div class="row">
-           <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
-           <editor ng-model="word.text"></editor>
-           <button class="right-magnet" ng-click="correctWord(word); word.wordEditing=false" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
-           <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
-       </div>
-   </section>
-   <lightbox show="word.showConfirmRemove" on-close="word.showConfirmRemove = false">
-    <h2><i18n>remove</i18n></h2>
-    <p><i18n>word.remove.confirm</i18n></p>
-    <div class="row">
-        <button class="right-magnet" ng-click="removeWord(word)"><i18n>remove</i18n></button>
-        <button type="button" class="right-magnet cancel" ng-click="word.showConfirmRemove = false;"><i18n>cancel</i18n></button>
-    </div>
-</lightbox>
+            <p class="info tuto reduce-block-eight">
+                <b><i18n>tuto.correct.word</i18n></b>
+            </p>
+        <div class="row">
+            <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
+            <editor ng-model="word.text"></editor>
+            <button class="right-magnet" ng-click="correctWord(word); word.wordEditing=false" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
+            <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
+        </div>
+    </section>
+    <lightbox show="word.showConfirmRemove" on-close="word.showConfirmRemove = false">
+            <h2><i18n>remove</i18n></h2>
+            <p><i18n>word.remove.confirm</i18n></p>
+            <div class="row">
+                <button class="right-magnet" ng-click="removeWord(word)"><i18n>remove</i18n></button>
+                <button type="button" class="right-magnet cancel" ng-click="word.showConfirmRemove = false;"><i18n>cancel</i18n></button>
+            </div>
+        </lightbox>
 
-<lightbox show="word.showPrint" on-close="word.showPrint = false">
-    <h2><i18n>print</i18n></h2>
-    <p><i18n>word.print.title</i18n></p>
-    <div class="row">
-        <input type="number" min="1" ng-model="word.nbPrint" ng-init="word.nbPrint=word.total">
-        <a class="button right-magnet"   target="_blank" ng-href="schoolbook/print#/printWord/[[word.id]]/[[word.nbPrint]]"><i18n>print</i18n></a>
-        <button type="button" class="right-magnet cancel" ng-click="word.showPrint = false;"><i18n>cancel</i18n></button>
-    </div>
-</lightbox>
-</article>
+        <lightbox show="word.showPrint" on-close="word.showPrint = false">
+            <h2><i18n>print</i18n></h2>
+            <p><i18n>word.print.title</i18n></p>
+            <div class="row">
+                <input type="number" min="1" ng-model="word.nbPrint" ng-init="word.nbPrint=word.total">
+                <a class="button right-magnet"   target="_blank" ng-href="schoolbook/print/[[word.id]]#/printWord/[[word.id]]/[[word.nbPrint]]"><i18n>print</i18n></a>
+                <button type="button" class="right-magnet cancel" ng-click="word.showPrint = false;"><i18n>cancel</i18n></button>
+            </div>
+        </lightbox>
+        <!-- Lightbox to share / show only if have rights-->
+        <lightbox show="word.showShare" on-close="word.showShare = false;" ng-if="word.showShare">
+            <share-panel app-prefix="'schoolbook/word'" resources="word"/>
+        </lightbox>
+    </article>
 
-</div>
+    </div>
 
 
 </div>

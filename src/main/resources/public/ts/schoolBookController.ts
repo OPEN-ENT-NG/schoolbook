@@ -1,25 +1,58 @@
-import { notify, idiom as lang, template, routes, model, ng } from 'entcore';
-import { schoolBook, Word, NewWord, VisibleGroupUser, Report, GroupOrUser } from './model';
+import { notify, template, ng, http } from 'entcore';
+import { schoolBook, NewWord, VisibleGroupUser, Report, SchoolBookFilter, GroupOrUser } from './model';
 import { moment } from 'entcore';
 
 export let schoolBookController = ng.controller('SchoolBookController', [
 	'$scope', 'route', 'model', '$location',
 	function ($scope, route, model, $location) {
-
+		$scope.filters = SchoolBookFilter;
+		$scope.filter = SchoolBookFilter.Any;
 		$scope.words = schoolBook.words;
-		$scope.words.slidedIndex=0;
+		$scope.words.slidedIndex = 0;
 		$scope.userId = model.me.userId;
+		$scope.resending = false;
 		template.open('main', 'word-list');
 		template.open('userView', '');
 
-		$scope.loadTemplate = function(){
-			if(model.me.type == "PERSRELELEVE"){
+		$scope.updateFilter = function (filter: SchoolBookFilter) {
+			schoolBook.loadWords({ filter }, $scope.filter != filter);
+			$scope.filter = filter;
+		}
+
+		$scope.isCurrentFilter = function (filter: SchoolBookFilter) {
+			return $scope.filter == filter;
+		}
+
+		$scope.resendWord = function () {
+			if ($scope.resending) {
+				return;
+			}
+			$scope.resending = true;
+			http().post('schoolbook/word/resend/' + $scope.report.word.id).done((data) => {
+				notify.info('schoolbook.resend.success');
+				$scope.resending = false;
+			}).error(e => {
+				notify.info('schoolbook.resend.failed');
+				$scope.resending = false;
+			})
+		}
+
+		$scope.loadTemplate = function (selectedWordId) {
+			if (selectedWordId) {
+				$scope.words.one("change", () => {
+					let founded = $scope.words.findIndex(word => word.id == selectedWordId);
+					founded = Math.max(founded, 0);
+					(founded > 0) && $scope.slidedWord(founded)
+					$scope.$apply();
+				});
+			}
+			if (model.me.type == "PERSRELELEVE") {
 				getChildren();
 				template.open('userView', 'word-list-parent');
-			}else if(model.me.type == "ELEVE"){
+			} else if (model.me.type == "ELEVE") {
 				$scope.loadWords($scope.userId);
 				template.open('userView', 'word-list-student');
-			}else{
+			} else {
 				$scope.loadWords();
 				template.open('userView', 'word-list-owner');
 			}
@@ -27,108 +60,108 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 
 		route({
 			viewReport: function (params) {
-				$scope.report = new Report(params.wordId, function(){
+				$scope.report = new Report(params.wordId, function () {
 					template.open('userView', 'word-report');
-					window.scrollTo(0,0);
-				}, function(){ $scope.redirect('/list')});
+					window.scrollTo(0, 0);
+				}, function () { $scope.redirect('/list') });
 			},
 			viewList: function (params) {
-				$scope.loadTemplate();
+				$scope.loadTemplate(params.wordId);
 			},
-			viewPrint: function(params){
+			viewPrint: function (params) {
 				$scope.redirect('/list');
 			}
 		});
 
-		$scope.slidedWord= function(index){
-			if($scope.words.slidedIndex != index)
-				$scope.words.slidedIndex=index;
+		$scope.slidedWord = function (index) {
+			if ($scope.words.slidedIndex != index)
+				$scope.words.slidedIndex = index;
 			else
-				$scope.words.slidedIndex=undefined;
+				$scope.words.slidedIndex = undefined;
 		}
 
-		$scope.redirect= function(path){
-			if($location.path() != path)
+		$scope.redirect = function (path) {
+			if ($location.path() != path)
 				$location.path(path);
 			else
 				location.reload();
 		}
 
-		let getChildren = function(){
-			http().get('directory/user/'+model.me.userId).done((data) => {
+		let getChildren = function () {
+			http().get('directory/user/' + model.me.userId).done((data) => {
 				$scope.children = data.children;
 				$scope.selectChild($scope.children[0]);
 			})
 		};
 
-		$scope.selectChild= function(child){
+		$scope.selectChild = function (child) {
 			$scope.selectedChild = child;
 			schoolBook.clearWords();
 			schoolBook.loadWords($scope.selectedChild.id);
-			$scope.words.slidedIndex=0;
+			$scope.words.slidedIndex = 0;
 		}
 
-		$scope.loadWords = function(id?: string){
+		$scope.loadWords = function (id?: string) {
 			schoolBook.loadWords(id);
 		};
 
-		$scope.openCloseContent= function(element){
-			if(element.slided)
-				element.slided=false;
+		$scope.openCloseContent = function (element) {
+			if (element.slided)
+				element.slided = false;
 			else
-				element.slided=true;
+				element.slided = true;
 		};
 
-		$scope.initNewWord = function(){
+		$scope.initNewWord = function () {
 			$scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.newWord = new NewWord();
 			template.open('userView', 'new-word');
 		};
-		
+
 		$scope.selector = {
 			search: '',
 			selectedGroup: false,
 			loading: false
 		};
 
-		$scope.selectGroupOrUserItem = async function(selected:GroupOrUser) {
+		$scope.selectGroupOrUserItem = async function (selected: GroupOrUser) {
 			$scope.selector.loading = true;
 			await $scope.newWord.selectGroupOrUserItem(selected);
 			$scope.selector.loading = false;
 			$scope.$apply();
 		}
 
-		$scope.saveNewWord = function(){
+		$scope.saveNewWord = function () {
 			template.open('userView', 'word-list-owner');
-			$scope.words.slidedIndex=0;
-			$scope.newWord.create().then(function(ok){
-				if(ok){
+			$scope.words.slidedIndex = 0;
+			$scope.newWord.create().then(function (ok) {
+				if (ok) {
 					schoolBook.clearWords();
 					notify.info('schoolbook.notify.saved');
 					$scope.loadWords();
-				}else{
+				} else {
 					template.open('userView', 'new-word');
 				}
 			})
 		};
 
-		$scope.correctWord = function(word){
+		$scope.correctWord = function (word) {
 			word.save().then((bool) => {
-				if(bool){
+				if (bool) {
 					notify.info('schoolbook.notify.modified');
-					word.wordEditing=false;
-					word.slided=true;
+					word.wordEditing = false;
+					word.slided = true;
 					$scope.$apply();
 				}
 			});
 		}
 
-		$scope.removeWord = function(word){
+		$scope.removeWord = function (word) {
 			word.remove().then((bool) => {
-				if(bool){
+				if (bool) {
 					notify.info('schoolbook.notify.deleted');
-					word.wordEditing=false;
-					word.slided=true;
+					word.wordEditing = false;
+					word.slided = true;
 					$scope.$apply();
 					word.showConfirmRemove = false;
 					$scope.words.remove(word);
@@ -137,38 +170,38 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 
-		$scope.editResponse= function(word, comment){
+		$scope.editResponse = function (word, comment) {
 			word.editResp(comment).then((bool) => {
-				if(bool)
+				if (bool)
 					$scope.$apply();
 			});
 		}
 
-		$scope.ackFilter = function(ack){
-			return function(report) {
+		$scope.ackFilter = function (ack) {
+			return function (report) {
 				return ack ?
-				report.acknowledgments.length() > 0 :
-				report.acknowledgments.length() <= 0
+					report.acknowledgments.length() > 0 :
+					report.acknowledgments.length() <= 0
 			}
 		}
 
-		$scope.respFilter = function(report){
-			return report.responses.length() > 0 ;
+		$scope.respFilter = function (report) {
+			return report.responses.length() > 0;
 		}
 
-		$scope.cancelNewWord = function(){
+		$scope.cancelNewWord = function () {
 			this.newWord = new NewWord();
 			template.open('userView', 'word-list-owner');
 		};
 
-		$scope.formatDate = function(date){
+		$scope.formatDate = function (date) {
 			return moment.utc(date).local().format('dddd LL');
 		};
-		$scope.formatDateL= function(date){
+		$scope.formatDateL = function (date) {
 			return moment.utc(date).local().format('L');
 		};
-		$scope.formatDateDD= function(date){
+		$scope.formatDateDD = function (date) {
 			return moment.utc(date).local().format('DD');
 		};
 	}
-	]);
+]);

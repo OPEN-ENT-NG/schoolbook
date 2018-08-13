@@ -3,6 +3,10 @@
 
 	<div class="row" ng-init="report.view='ack'">
 		<h2><i18n>word.report.tite</i18n> "[[report.word.title]]"</h2>
+		<em class="cell metadata vertical-spacing">
+			<i18n>schoolbook.report.word.author</i18n> <a
+				href="/userbook/annuaire#/[[report.word.ownerId]]">&nbsp;[[report.word.ownerName]]</a>
+		</em>
 	</div>
 
 	<hr>
@@ -49,6 +53,9 @@
 
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.unread</i18n>[[report.word.total-report.word.ackNumber]]/[[report.word.total]]</label>
+                <authorize name="resendWord" resource="report.word">
+					<button class="right-magnet" ng-click="resendWord()" ng-disabled="resending"><i18n>schoolbook.word.resend</i18n></button>
+				</authorize>
 				<hr>
 				<div class="row notification" ng-repeat="wordWithOutAck in report.userWords.all | filter: ackFilter(false)">
 					<article>

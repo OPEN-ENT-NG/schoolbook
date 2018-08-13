@@ -1,11 +1,13 @@
 package fr.wseduc.schoolbook.service.impl;
 
 
-import fr.wseduc.webutils.Either;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
 import org.entcore.common.user.RepositoryEvents;
+
+import fr.wseduc.schoolbook.SchoolBook;
+import fr.wseduc.webutils.Either;
 import io.vertx.core.Handler;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -23,7 +25,30 @@ public class SchoolBookRepositoryEvents implements RepositoryEvents{
 
     @Override
     public void deleteGroups(JsonArray groups) {
-        log.warn("[SchoolBookRepositoryEvents] exportResources is not implemented");
+    	if(groups != null && groups.size() > 0) {
+			final JsonArray gIds = new fr.wseduc.webutils.collections.JsonArray();
+			for (Object o : groups) {
+				if (!(o instanceof JsonObject)) continue;
+				final JsonObject j = (JsonObject) o;
+				gIds.add(j.getString("group"));
+			}
+            if (gIds.size() > 0) {
+                // Delete the groups. Cascade delete : delete from members and word_shares too
+                Sql.getInstance().prepared("DELETE FROM schoolbook.groups WHERE id IN " + Sql.listPrepared(gIds.getList())
+                        , gIds, SqlResult.validRowsResultHandler(new Handler<Either<String, JsonObject>>() {
+                    @Override
+                    public void handle(Either<String, JsonObject> event) {
+                        if (event.isRight()) {
+                            log.info("[SchoolBookRepositoryEvents][deleteGroups]The groups and their shares are deleted");
+                        } else {
+                            log.error("[SchoolBookRepositoryEvents][deleteGroups] Error deleting the groups and their shares. Message : " + event.left().getValue());
+                        }
+                    }
+                }));
+            }
+		} else {
+			log.warn("[SchoolBookRepositoryEvents][deleteGroups] groups is null or empty");
+		}
     }
 
     @Override
@@ -41,16 +66,23 @@ public class SchoolBookRepositoryEvents implements RepositoryEvents{
         }
 
         SqlStatementsBuilder builder = new SqlStatementsBuilder();
-
-        builder.prepared("DELETE FROM schoolbook.word WHERE owner IN" + Sql.listPrepared(userIds.getList()), userIds);
-
-        builder.prepared("DELETE FROM schoolbook.users AS u" +
-                " WHERE NOT EXISTS (SELECT 1 FROM schoolbook.acknowledgment WHERE owner = u.id OR student_id = u.id)" +
-                " AND NOT EXISTS (SELECT 1 FROM schoolbook.response WHERE owner = u.id OR student_id = u.id)" +
-                " AND NOT EXISTS (SELECT 1 FROM schoolbook.word_user_recipient WHERE user_id=u.id)" +
-                " AND id IN" + Sql.listPrepared(userIds.getList()), userIds);
-
+        // Remove all word shares from word_shares table
+        builder.prepared("DELETE FROM schoolbook.word_shares WHERE member_id IN " + Sql.listPrepared(userIds.getList()), userIds);
+		// Delete users (Set deleted = true in users table)
         builder.prepared("UPDATE schoolbook.users SET deleted = true WHERE id IN " + Sql.listPrepared(userIds.getList()), userIds);
+        // Delete all words where the owner is deleted and no manager rights shared on these resources
+        builder.prepared("DELETE FROM schoolbook.word " +
+				  " USING (" +
+					  " SELECT DISTINCT t.id, count(ts.member_id) AS managers" +
+					  " FROM schoolbook.word AS t" +
+					  " LEFT OUTER JOIN schoolbook.word_shares AS ts ON t.id = ts.resource_id AND ts.action = ?" +
+					  " LEFT OUTER JOIN schoolbook.users AS u ON t.owner = u.id" +
+					  " WHERE u.deleted = true" +
+					  " GROUP BY t.id" +
+				 " ) a" +
+				 " WHERE schoolbook.word.id = a.id" +
+				 " AND a.managers = 0"
+			  	  , new fr.wseduc.webutils.collections.JsonArray().add(SchoolBook.MANAGE_RIGHT_ACTION));
 
         Sql.getInstance().transaction(builder.build(), SqlResult.validRowsResultHandler(new Handler<Either<String, JsonObject>>() {
             @Override
@@ -63,6 +95,5 @@ public class SchoolBookRepositoryEvents implements RepositoryEvents{
                 }
             }
         }));
-
     }
 }

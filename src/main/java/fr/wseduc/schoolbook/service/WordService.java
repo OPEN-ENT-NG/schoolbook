@@ -10,9 +10,10 @@ public interface WordService {
 
 	void publish(final JsonObject word, final UserInfos user, final Handler<Either<String, JsonObject>> handler);
 
-	void list(String ownerId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler);
+	void list(final UserInfos user, WordFilters fitlers, final Handler<Either<String, JsonArray>> handler);
 
-	void listWordByRecipient(String studentId, int page, int pagingSize, final Handler<Either<String, JsonArray>> handler);
+	void listWordByRecipient(String studentId, int page, int pagingSize,
+			final Handler<Either<String, JsonArray>> handler);
 
 	void wordReport(String wordId, final Handler<Either<String, JsonObject>> handler);
 

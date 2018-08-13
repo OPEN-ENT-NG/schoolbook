@@ -42,20 +42,49 @@
 /************************************************************************/
 /******/ ([
 /* 0 */
-/***/ (function(module, exports) {
+/***/ (function(module, exports, __webpack_require__) {
 
-	var schoolbookResources = {};
-	console.log('schoolbook behaviours loaded');
-	Behaviours.register('schoolbook', {
-	    rights: {},
+	"use strict";
+	Object.defineProperty(exports, "__esModule", { value: true });
+	var entcore_1 = __webpack_require__(1);
+	entcore_1.Behaviours.register('schoolbook', {
+	    rights: {
+	        resource: {
+	            correctWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|updateWord"
+	            },
+	            shareWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|shareResource"
+	            },
+	            printWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|print"
+	            },
+	            removeWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|deleteWord"
+	            },
+	            reportWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|wordReport"
+	            },
+	            resendWord: {
+	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|resend"
+	            }
+	        },
+	        workflow: {}
+	    },
 	    dependencies: {},
-	    resource: function (resource) { },
 	    resourceRights: function () { },
 	    loadResources: function (callback) {
 	        callback([]);
 	    }
 	});
+	console.log('schoolbook behaviours loaded');
 
+
+/***/ }),
+/* 1 */
+/***/ (function(module, exports) {
+
+	module.exports = entcore;
 
 /***/ })
 /******/ ]);

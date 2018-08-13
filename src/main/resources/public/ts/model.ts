@@ -1,4 +1,4 @@
-import { model, notify, http, IModel, Model, Collection, BaseModel } from 'entcore';
+import { model, notify, http, IModel, Model, Collection, BaseModel, Shareable, Rights } from 'entcore';
 import { moment } from 'entcore';
 
 let parseAndNotifyError = function (error) {
@@ -82,12 +82,12 @@ export class Response extends Model {
     owner: string;
     parentName: string;
     comment: string;
-    modified: string; 
+    modified: string;
 
-    constructor(data: any){
+    constructor(data: any) {
         data.parentName = data.parent_name;
         delete data.parent_name;
-        super(data);        
+        super(data);
     }
 }
 
@@ -96,34 +96,51 @@ export class Acknowledgment extends Model {
     owner: string;
     parentName: string;
 
-    constructor(data: any){
+    constructor(data: any) {
         data.parentName = data.parent_name;
         delete data.parent_name;
         super(data);
     }
 }
 
-export abstract class Word extends Model{
+export abstract class Word extends Model implements Shareable {
     id: number;
     title: string;
     text: string;
     sendingDate: string;
     reply: boolean;
     category: string;
-
-    constructor(data: any){
+    rights: Rights<Word>;
+    shared: any;
+    ownerId: string;
+    ownerName: string;
+    owner: { userId: string, displayName: string };
+    get _id() { return this.id }
+    get myRights() {
+        return this.rights.myRights;
+    }
+    constructor(data: any) {
         data.sendingDate = data.sending_date;
         delete data.sending_date;
+        //fix owner name
+        data.ownerName = data.owner_name
+        delete data.owner_name;
+        //fix owner id
+        data.ownerId = data.owner_id;
+        delete data.owner_id;
         super(data);
+        this.owner = { userId: this.ownerId, displayName: this.ownerName }
+        this.rights = new Rights(this);
+        this.rights.fromBehaviours();
     }
 }
 
 export class NewWord extends Word {
-    selectedGroups : GroupOrUser[];
+    selectedGroups: GroupOrUser[];
     selectedUsers: GroupOrUser[];
     count: number;
 
-    constructor(){
+    constructor() {
         super({});
         this.reply = false;
         this.category = "various";
@@ -150,12 +167,12 @@ export class NewWord extends Word {
                 this.selectedUsers = this.selectedUsers.concat(selected['members']);
             }
         } else {
-            if(this.selectedUsers.indexOf(selected) < 0)
+            if (this.selectedUsers.indexOf(selected) < 0)
                 this.selectedUsers.push(selected);
         }
     }
 
-    removeGroupOrUserItem(selected:GroupOrUser) {
+    removeGroupOrUserItem(selected: GroupOrUser) {
         if (selected.type == 'group') {
             var index = this.selectedGroups.indexOf(selected);
             if (index !== -1) {
@@ -184,6 +201,10 @@ export class NewWord extends Word {
         return new Promise((resolve, reject) => {
             http().postJson('/schoolbook/word', this.toJSON()).done((data) => {
                 resolve(true);
+                data.owner = {
+                    displayName: model.me.username,
+                    userId: model.me.userId
+                };
             }).error((e) => {
                 parseAndNotifyError(e);
                 reject();
@@ -203,7 +224,7 @@ export class NewWord extends Word {
     }
 
     private cleanGroupOrUser(list) {
-        list.forEach(function(item) {
+        list.forEach(function (item) {
             delete item.type;
         });
         return list;
@@ -215,7 +236,7 @@ export class OwnerWord extends Word {
     respNumber: number;
     ackNumber: number;
 
-    constructor(data: any){
+    constructor(data: any) {
         data.respNumber = data.resp_number;
         data.ackNumber = data.ack_number;
         delete data.resp_number;
@@ -223,12 +244,12 @@ export class OwnerWord extends Word {
         super(data);
     }
 
-    getWord(wordId: number): Promise<Boolean>{
+    getWord(wordId: number): Promise<Boolean> {
         this.id = wordId;
         return new Promise((resolve, reject) => {
             http().get('/schoolbook/word/' + this.id).done((data) => {
-                this.title=data.title;
-                this.text=data.text;
+                this.title = data.title;
+                this.text = data.text;
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
@@ -272,15 +293,11 @@ export class OwnerWord extends Word {
 }
 
 export class UserWord extends Word {
-    owner: string;
-    ownerName: string;
     responses: Collection<Response>;
     acknowledgments: Collection<Acknowledgment>;
     userResponse: Response;
 
     constructor(data: any) {
-        data.ownerName = data.owner_name
-        delete data.owner_name;
         super(data);
         this.userResponse = new Response({});
         (this as Model).collection(Response);
@@ -289,45 +306,45 @@ export class UserWord extends Word {
         this.acknowledgments.load((data.acknowledgments) ? data.acknowledgments : []);
     }
 
-    containsResp(): boolean{
+    containsResp(): boolean {
         let r = this.responses.find((resp) => {
-            if(resp.owner === model.me.userId)
+            if (resp.owner === model.me.userId)
                 return true;
             return false;
         })
-        if(r){
+        if (r) {
             this.userResponse = r;
             return true;
         }
         return false;
     }
 
-    containsAck(): boolean{
+    containsAck(): boolean {
         let a = this.acknowledgments.find((ack) => {
-            if(ack.owner === model.me.userId)
+            if (ack.owner === model.me.userId)
                 return true;
             return false;
         })
-        if(a)
+        if (a)
             return true;
         return false;
     }
 
-    getUserResponse(): string{
-        if(!this.userResponse.comment)
+    getUserResponse(): string {
+        if (!this.userResponse.comment)
             this.containsResp();
         return this.userResponse.comment;
     }
 
-    respToJson(comment:string, studentId?: string){
-        return{
+    respToJson(comment: string, studentId?: string) {
+        return {
             text: comment,
             studentId: studentId
 
         }
     }
 
-    addNewRespons(id: number, comment: string){
+    addNewRespons(id: number, comment: string) {
         this.userResponse.id = id;
         this.userResponse.owner = model.me.userId;
         this.userResponse.parentName = model.me.username;
@@ -335,7 +352,7 @@ export class UserWord extends Word {
         this.responses.push(this.userResponse);
     }
 
-    addNewAck(id: number){
+    addNewAck(id: number) {
         let ack = new Acknowledgment({});
         ack.id = id;
         ack.owner = model.me.userId;
@@ -343,11 +360,11 @@ export class UserWord extends Word {
         this.acknowledgments.push(ack);
     }
 
-    saveResp(studentId: string, comment: string): Promise<Boolean>{
+    saveResp(studentId: string, comment: string): Promise<Boolean> {
         return new Promise((resolve, reject) => {
-            http().postJson('/schoolbook/relation/reply/'+this.id, this.respToJson(comment, studentId)).done((data) => {
+            http().postJson('/schoolbook/relation/reply/' + this.id, this.respToJson(comment, studentId)).done((data) => {
                 this.addNewRespons(data.response_id, comment);
-                if(data.acknowledgment_id != undefined){
+                if (data.acknowledgment_id != undefined) {
                     this.addNewAck(data.acknowledgment_id);
                 }
                 resolve(true);
@@ -358,11 +375,11 @@ export class UserWord extends Word {
         });
     }
 
-    editResp(comment: string): Promise<Boolean>{
+    editResp(comment: string): Promise<Boolean> {
         return new Promise((resolve, reject) => {
-            http().putJson('schoolbook/relation/reply/'+this.id+'/'+this.userResponse.id, this.respToJson(comment)).done((data) => {
-                this.userResponse.comment=comment;
-                this.userResponse.modified=moment().format();
+            http().putJson('schoolbook/relation/reply/' + this.id + '/' + this.userResponse.id, this.respToJson(comment)).done((data) => {
+                this.userResponse.comment = comment;
+                this.userResponse.modified = moment().format();
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
@@ -371,9 +388,9 @@ export class UserWord extends Word {
         });
     }
 
-    saveAck(studentId: string): Promise<Boolean>{
+    saveAck(studentId: string): Promise<Boolean> {
         return new Promise((resolve, reject) => {
-            http().post('/schoolbook/relation/acknowledge/'+this.id+'/'+studentId).done((data) => {
+            http().post('/schoolbook/relation/acknowledge/' + this.id + '/' + studentId).done((data) => {
                 this.addNewAck(data.acknowledgment_id);
                 resolve(true);
             }).error((e) => {
@@ -390,11 +407,11 @@ export class Report extends Model {
     word: OwnerWord;
     userWords: Collection<UserWord>;
 
-    constructor(wordId, resolveCallback?: Function, rejectCallback?: Function){
+    constructor(wordId, resolveCallback?: Function, rejectCallback?: Function) {
         super();
         (this as Model).collection(UserWord);
         this.loadReport(wordId).then((bool) => {
-            if(bool)
+            if (bool)
                 resolveCallback();
         }, (reason) => {
             console.log(reason)
@@ -404,54 +421,63 @@ export class Report extends Model {
 
     loadReport(wordId): Promise<Boolean> {
         return new Promise((resolve, reject) => {
-            http().get("/schoolbook/report/"+wordId).done((data) => {
+            http().get("/schoolbook/report/" + wordId).done((data) => {
                 this.word = new OwnerWord(data.word);
-                this.userWords.load(data.report);                
+                this.userWords.load(data.report);
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
                 reject();
             });
         });
-    }  
+    }
 }
-
-export class SchoolBook extends Model{
+export enum SchoolBookFilter {
+    Any = "Any",
+    Owned = "Owned",
+    Shared = "Shared"
+}
+export interface SchoolbookFilters {
+    filter: SchoolBookFilter
+}
+const schoolbookFiltersDefault: SchoolbookFilters = { filter: SchoolBookFilter.Any }
+export class SchoolBook extends Model {
     words: Collection<Word>;
     eof: boolean;
     loading: boolean;
     page: number;
 
-    constructor(){
+    constructor() {
         super();
         (this as Model).collection(Word);
         this.clearWords();
     }
 
-    clearWords(){
-        this.eof=false;
-        this.loading=false;
+    clearWords() {
+        this.eof = false;
+        this.loading = false;
         this.page = 0;
         this.words.removeAll();
     }
 
-    loadWords(studentId?: string){
-        if(!studentId)
-            this.loadWordsOwner();
-        else
-            this.loadWordsUser(studentId);
-
+    loadWords(params?: string | SchoolbookFilters, clean: boolean = false) {
+        if (typeof params == "string")
+            this.loadWordsUser(params);
+        else {
+            clean && this.clearWords();
+            this.loadWordsOwner(params);
+        }
     }
 
-    private loadWordsOwner(){
-        if(this.eof || this.loading)
+    private loadWordsOwner(params: SchoolbookFilters = schoolbookFiltersDefault) {
+        if (this.eof || this.loading)
             return;
         this.loading = true;
-        let content = {"page" : this.page};
+        let content = { "page": this.page, ...params };
         http().postJson("/schoolbook/list", content).done((words) => {
-            if(words.length == 0){
-                this.eof=true;
-            }else{
+            if (words.length == 0) {
+                this.eof = true;
+            } else {
                 words.forEach((word) => {
                     this.words.push(new OwnerWord(word));
                 })
@@ -461,14 +487,14 @@ export class SchoolBook extends Model{
         })
     }
 
-    private loadWordsUser(studentId: string){
-        if(this.eof || this.loading)
+    private loadWordsUser(studentId: string) {
+        if (this.eof || this.loading)
             return;
         this.loading = true;
-        http().get("/schoolbook/list/"+this.page+"/"+studentId).done((words) => {
-            if(words.length == 0){
-                this.eof=true;
-            }else{
+        http().get("/schoolbook/list/" + this.page + "/" + studentId).done((words) => {
+            if (words.length == 0) {
+                this.eof = true;
+            } else {
                 words.forEach((word) => {
                     this.words.push(new UserWord(word));
                 });
