@@ -14,13 +14,15 @@ export class GroupOrUser extends Model {
     name: string;
     type: string;
     profile: string;
+    structureName: string;
 
-    constructor(id: string, name: string, type: string, profile: string) {
+    constructor(id: string, name: string, type: string, profile: string, structureName:string) {
         super();
         this.id = id;
         this.name = name;
         this.type = type;
         this.profile = profile;
+        this.structureName = structureName;
     }
 
     toString() {
@@ -41,11 +43,11 @@ export class VisibleGroupUser extends Model {
         let that = this;
         http().get('/schoolbook/students/visibles').done((data) => {
             data.groups.forEach(function (group) {
-                that.groupOrUsers.push(new GroupOrUser(group.id, group.name, 'group', group.profile), false)
+                that.groupOrUsers.push(new GroupOrUser(group.id, group.name, 'group', group.profile, group.structureName), false)
             });
 
             data.users.forEach(function (user) {
-                that.groupOrUsers.push(new GroupOrUser(user.id, user.username, 'user', user.profile), false)
+                that.groupOrUsers.push(new GroupOrUser(user.id, user.username, 'user', user.profile, user.structureName), false)
             });
         });
     }

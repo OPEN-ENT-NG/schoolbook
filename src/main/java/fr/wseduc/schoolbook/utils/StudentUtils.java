@@ -72,7 +72,7 @@ public final class StudentUtils {
 	}
 
 	public static void findVisibleStudentGroupAndUser(final EventBus eb, final HttpServerRequest request, final String userId, final Handler<JsonObject> handler) {
-		final String customVisibleGroup = "WHERE profile.name = {profileName} RETURN distinct profileGroup.id as id, profileGroup.name as name, profileGroup.groupDisplayName as groupDisplayName";
+		final String customVisibleGroup = "WHERE profile.name = {profileName} RETURN distinct profileGroup.id as id, profileGroup.name as name, profileGroup.groupDisplayName as groupDisplayName, profileGroup.structureName as structureName";
 		final JsonObject equalsProfilParam = new JsonObject().put("profileName", profile);
 
 		final String acceptLanguage = I18n.acceptLanguage(request);
@@ -84,7 +84,7 @@ public final class StudentUtils {
 
 				addResultInacceptLanguage(visibleGroups, acceptLanguage, groups);
 
-				final String customVisibleManualGroup = "MATCH l-[:COMMUNIQUE*0..1]->(s:User {profiles : {profiles}}) RETURN distinct manualGroup.id as id, manualGroup.name as name, manualGroup.groupDisplayName as groupDisplayName";
+				final String customVisibleManualGroup = "MATCH l-[:COMMUNIQUE*0..1]->(s:User {profiles : {profiles}}) RETURN distinct manualGroup.id as id, manualGroup.name as name, manualGroup.groupDisplayName as groupDisplayName, manualGroup.structureName as structureName";
 				final JsonObject inProfileParam = new JsonObject().put("profiles", new JsonArray().add(profile));
 
 				findVisibleManualGroups(eb, request, customVisibleManualGroup, inProfileParam, new Handler<JsonArray>() {
