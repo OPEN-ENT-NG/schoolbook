@@ -35,3 +35,4 @@ developer.id
 node_modules
 src/main/resources/view
 rev-manifest.json
+.history/
