@@ -61,17 +61,14 @@ public class WordServiceImpl implements WordService {
 		final String mergeUserQuery = "SELECT " + schema + "merge_users(?,?)";
 		s.prepared(mergeUserQuery, new JsonArray().add(user.getUserId()).add(user.getUsername()));
 
-		final String query = "INSERT INTO " + schema + "word (id, title, text, reply, category, owner, sending_groups) " +
-				"VALUES (?,?,?,?,?,?,?::jsonb)";
-
-		final JsonArray groups = word.getJsonArray("groupList", null);
+		final String query = "INSERT INTO " + schema + "word (id, title, text, reply, category, owner) " +
+				"VALUES (?,?,?,?,?,?)";
 
 		final JsonArray values = new JsonArray();
 		values.add(wordId).add(word.getString("title")).add(word.getString("text"))
 				.add(word.getBoolean("reply"))
 				.add(word.getString("category"))
-				.add(user.getUserId())
-				.add(groups);
+				.add(user.getUserId());
 		s.prepared(query, values);
 	}
 

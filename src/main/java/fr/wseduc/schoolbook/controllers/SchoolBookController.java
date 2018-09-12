@@ -169,51 +169,13 @@ public class SchoolBookController extends ControllerHelper {
 					RequestUtils.bodyToJson(request, pathPrefix + "createWord", new Handler<JsonObject>() {
 						@Override
 						public void handle(final JsonObject word) {
-
 							final JsonArray usersJa = word.getJsonArray("userList", new JsonArray());
-							final JsonArray groupsJa = word.getJsonArray("groupList", new JsonArray());
+							final JsonArray usersSafe = new JsonArray();
+							final Set<String> userIds = new HashSet<String>();
+							safeUsersCollections(usersJa, usersSafe, userIds);
 
-							if (groupsJa.size() > 0) {
-								//find group member
-								JsonArray groupIds = new JsonArray();
-								for (int i = 0; i < groupsJa.size(); i++) {
-									if (!(groupsJa.getJsonObject(i) instanceof JsonObject)) continue;
-									groupIds.add(groupsJa.<JsonObject>getJsonObject(i).getString("id"));
-								}
-
-								StudentUtils.findStudentMembers(eb, user.getUserId(), groupIds, new Handler<JsonArray>() {
-											@Override
-											public void handle(JsonArray membersJa) {
-												if (membersJa != null) {
-													//users list without duplicates
-													final JsonArray usersSafe = new JsonArray();
-													final Set<String> userIds = new HashSet<String>();
-
-													//users
-													safeUsersCollections(usersJa, usersSafe, userIds);
-
-													//members of groups
-													safeUsersCollections(membersJa, usersSafe, userIds);
-
-													word.put("globalUsers", usersSafe);
-													publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
-
-												} else {
-													log.error("Failure to find group members : JsonArray null");
-													renderError(request);
-												}
-											}
-										}
-								);
-							} else {
-								//only users
-								final JsonArray usersSafe = new JsonArray();
-								final Set<String> userIds = new HashSet<String>();
-								safeUsersCollections(usersJa, usersSafe, userIds);
-
-								word.put("globalUsers", usersSafe);
-								publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
-							}
+							word.put("globalUsers", usersSafe);
+							publishAndNotifies(word, user, new ArrayList<String>(userIds), request);
 						}
 					});
 				} else {

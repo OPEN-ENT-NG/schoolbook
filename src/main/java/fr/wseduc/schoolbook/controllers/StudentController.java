@@ -43,38 +43,4 @@ public class StudentController extends BaseController {
 			}
 		});
 	}
-
-	@Post("/students/visibles/count")
-	@ApiDoc("Count visible student for given groups and given users.")
-	@SecuredAction(value = "", type = ActionType.AUTHENTICATED)
-	public void countVisiblesStudent(final HttpServerRequest request) {
-		UserUtils.getUserInfos(eb, request, new Handler<UserInfos>() {
-			@Override
-			public void handle(final UserInfos user) {
-				if (user != null) {
-					RequestUtils.bodyToJson(request, new Handler<JsonObject>() {
-						@Override
-						public void handle(final JsonObject param) {
-							final JsonArray groupIds = param.getJsonArray("groupIds", new JsonArray());
-							final JsonArray userIds = param.getJsonArray("userIds", new JsonArray());
-
-							if (groupIds.size() > 0) {
-								StudentUtils.countStudentMembers(eb, user.getUserId(), groupIds, userIds, new Handler<Long>() {
-									@Override
-									public void handle(Long count) {
-										Renders.renderJson(request, new JsonObject().put("countUser", count));
-									}
-								});
-							} else {
-								Renders.renderJson(request, new JsonObject().put("countUser", userIds.size()));
-							}
-						}
-					});
-				} else {
-					log.debug("User not found in session.");
-					unauthorized(request);
-				}
-			}
-		});
-	}
 }

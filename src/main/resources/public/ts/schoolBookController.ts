@@ -1,5 +1,5 @@
 import { notify, idiom as lang, template, routes, model, ng } from 'entcore';
-import { schoolBook, Word, NewWord, VisibleGroupUser, Report } from './model';
+import { schoolBook, Word, NewWord, VisibleGroupUser, Report, GroupOrUser } from './model';
 import { moment } from 'entcore';
 
 export let schoolBookController = ng.controller('SchoolBookController', [
@@ -84,6 +84,19 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			$scope.newWord = new NewWord();
 			template.open('userView', 'new-word');
 		};
+		
+		$scope.selector = {
+			search: '',
+			selectedGroup: false,
+			loading: false
+		};
+
+		$scope.selectGroupOrUserItem = async function(selected:GroupOrUser) {
+			$scope.selector.loading = true;
+			await $scope.newWord.selectGroupOrUserItem(selected);
+			$scope.selector.loading = false;
+			$scope.$apply();
+		}
 
 		$scope.saveNewWord = function(){
 			template.open('userView', 'word-list-owner');

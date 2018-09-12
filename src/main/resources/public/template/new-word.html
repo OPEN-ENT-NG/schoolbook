@@ -14,36 +14,18 @@
             <i18n>tuto.recipient</i18n>
         </p>
         <h4><i18n>word.search.users</i18n></h4>
+        
         <autocomplete
-        options="visibleGroupUser.groupOrUsers.all"
-        ng-change="newWord.selectGroupOrUserItem(selectedItem)"
-        ng-model="selectedItem"></autocomplete>
+            options="visibleGroupUser.groupOrUsers.all"
+            ng-change="selectGroupOrUserItem(selectedItem)"
+            ng-model="selectedItem">
+        </autocomplete>
 
-        <div class="flex-row align-start vertical-spacing-twice">
-
-            <div class="row horizontal-spacing">
-                <h4><i18n>word.add.groups</i18n></h4>
-                <contact-chip class="block relative removable" 
-                    ng-model="group"
-                    action="newWord.removeGroupOrUserItem(group)"
-                    data-ng-repeat="group in newWord.selectedGroups">
-                </contact-chip>
-                <div class="small-text" data-ng-if="newWord.selectedGroups.length === 0">
-                    <i18n>word.add.groups.empty</i18n>
-                </div>
-            </div>
-            <div class="row horizontal-spacing">
-                <h4><i18n>word.add.users</i18n></h4>
-                <contact-chip class="block relative removable" 
-                    ng-model="user"
-                    action="newWord.removeGroupOrUserItem(user)"
-                    data-ng-repeat="user in newWord.selectedUsers">
-                </contact-chip>
-                <div class="small-text" data-ng-if="newWord.selectedUsers.length === 0">
-                    <i18n>word.add.users.empty</i18n>
-                </div>
-            </div>
-        </div>
+        <groups-users-selector
+            groups-list="newWord.selectedGroups"
+            users-list="newWord.selectedUsers"
+            selector="selector">
+        </groups-users-selector>
         <hr>
     </step>
 

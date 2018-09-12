@@ -32,45 +32,6 @@ public final class StudentUtils {
 		findVisibleUsers(eb, userId, false, customReturn, params, handler);
 	}
 
-	public static void findStudentMembers(final EventBus eb, final String userId, final JsonArray groupIds, Handler<JsonArray> handler) {
-		final String customReturn =
-				"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
-						"WHERE s.id IN {groupIds} " +
-						"RETURN DISTINCT visibles.id as id, visibles.displayName as name ";
-		final JsonObject params = new JsonObject().put("profileName", profile).put("groupIds", groupIds);
-		findVisibleUsers(eb, userId, true, customReturn, params, handler);
-	}
-
-	public static void countStudentMembers(final EventBus eb, final String userId, final JsonArray groupIds, final JsonArray userIds, final Handler<Long> handler) {
-		if (groupIds != null && groupIds.size() > 0) {
-			String whereQuery = "WHERE s.id IN {groupIds}";
-			final JsonObject params = new JsonObject().put("profileName", profile).put("groupIds", groupIds);
-
-			final int countUserId;
-
-			if (userIds != null && userIds.size() > 0) {
-				whereQuery += " AND NOT(visibles.id IN {userIds})";
-				params.put("userIds", userIds);
-				countUserId = userIds.size();
-			} else {
-				countUserId = 0;
-			}
-			final String customReturn =
-					"WHERE profile.name = {profileName} MATCH (s:Group)<-[:IN]-(visibles) " +
-							whereQuery +
-							"RETURN DISTINCT visibles ";
-
-			findVisibleUsers(eb, userId, true, customReturn, params, new Handler<JsonArray>() {
-				@Override
-				public void handle(JsonArray event) {
-					handler.handle(Long.valueOf(countUserId + event.size()));
-				}
-			});
-		} else {
-			handler.handle(0L);
-		}
-	}
-
 	public static void findVisibleStudentGroupAndUser(final EventBus eb, final HttpServerRequest request, final String userId, final Handler<JsonObject> handler) {
 		final String customVisibleGroup = "WHERE profile.name = {profileName} RETURN distinct profileGroup.id as id, profileGroup.name as name, profileGroup.groupDisplayName as groupDisplayName, profileGroup.structureName as structureName";
 		final JsonObject equalsProfilParam = new JsonObject().put("profileName", profile);

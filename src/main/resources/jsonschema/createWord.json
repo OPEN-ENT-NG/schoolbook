@@ -15,21 +15,6 @@
     "category": {
       "type": "string"
     },
-    "groupList": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      }
-    },
     "userList": {
       "type": "array",
       "items": {

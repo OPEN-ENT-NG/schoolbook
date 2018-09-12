@@ -13,16 +13,39 @@ export class GroupOrUser extends Model {
     id: string;
     name: string;
     type: string;
+    groupOrUser: string;
     profile: string;
     structureName: string;
+    exclude: boolean;
 
     constructor(id: string, name: string, type: string, profile: string, structureName:string) {
         super();
         this.id = id;
         this.name = name;
         this.type = type;
+        this.groupOrUser = type;
         this.profile = profile;
         this.structureName = structureName;
+    }
+
+    findMembers():Promise<Boolean> {
+        return new Promise((resolve, reject) => {
+            if(this.type == 'group') {
+                http().get('/communication/visible/group/' + this.id).done(data => {
+                    data.forEach(user => {
+                        // edit user attributes to match groupsUsersSelector directive requirements
+                        user.name = user.displayName;
+                        user.displayName = '';
+                        user.profile = user.type;
+                        user.groupId = this.id;
+                        user.groupOrUser = 'user';
+
+                    });
+                    this['members'] = data;
+                    resolve(true);
+                }).error(e => reject());
+            }
+        });
     }
 
     toString() {
@@ -108,25 +131,23 @@ export class NewWord extends Word {
     }
 
     countOfStudents() {
-        let content= {
-            groupIds: [],
-            userIds: []
-        };
-        this.selectedUsers.forEach((user) => {
-            content.userIds.push(user.id);
-        });
-        this.selectedGroups.forEach((group) => {
-            content.groupIds.push(group.id);
-        });
-        http().postJson('/schoolbook/students/visibles/count', content).done((data) => {
-            this.count = data.countUser;
+        this.count = 0;
+
+        this.selectedUsers.forEach(u => {
+            if(!u.exclude) {
+                this.count++;
+            }
         });
     }
 
-    selectGroupOrUserItem(selected:GroupOrUser) {
+    async selectGroupOrUserItem(selected:GroupOrUser) {
         if (selected.type == 'group') {
-            if(this.selectedGroups.indexOf(selected) < 0)
+            if(this.selectedGroups.indexOf(selected) < 0) {
                 this.selectedGroups.push(selected);
+
+                await selected.findMembers();
+                this.selectedUsers = this.selectedUsers.concat(selected['members']);
+            }
         } else {
             if(this.selectedUsers.indexOf(selected) < 0)
                 this.selectedUsers.push(selected);
@@ -148,6 +169,17 @@ export class NewWord extends Word {
     }
 
     create(): Promise<Boolean> {
+        // filter excluded users in userList
+        this.selectedUsers = this.selectedUsers.filter(u => !u.exclude);
+        // remove attributes not validated by the creation API (cf. school-book/src/main/resources/jsonschema/createWord.json)
+        this.selectedUsers.forEach(u => {
+            delete u['displayName'];
+            delete u['groupId'];
+            delete u.groupOrUser;
+            delete u['login'];
+            delete u.type;
+        })
+
         return new Promise((resolve, reject) => {
             http().postJson('/schoolbook/word', this.toJSON()).done((data) => {
                 resolve(true);
@@ -165,8 +197,7 @@ export class NewWord extends Word {
             sendingDate: this.sendingDate,
             reply: this.reply,
             category: this.category,
-            userList: this.cleanGroupOrUser(this.selectedUsers),
-            groupList: this.cleanGroupOrUser(this.selectedGroups)
+            userList: this.selectedUsers
         };
     }
 
