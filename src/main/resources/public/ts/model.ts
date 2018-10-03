@@ -32,6 +32,7 @@ export class GroupOrUser extends Model {
         return new Promise((resolve, reject) => {
             if(this.type == 'group') {
                 http().get('/communication/visible/group/' + this.id).done(data => {
+                    data = data.filter(user => user.type == 'Student');
                     data.forEach(user => {
                         // edit user attributes to match groupsUsersSelector directive requirements
                         user.name = user.displayName;
