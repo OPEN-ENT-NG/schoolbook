@@ -74,17 +74,17 @@ public class SchoolBookController extends ControllerHelper {
 
 	private final WordService wordService;
 	private final SqlCrudService crudService;
-	private final AcknowledgeService acknowledgeService;
+	private AcknowledgeService acknowledgeService;
 
 	@Override
 	public void init(Vertx vertx, JsonObject config, RouteMatcher rm,
 			Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
 		super.init(vertx, config, rm, securedActions);
+		this.acknowledgeService = new AcknowledgeServiceImpl(vertx.eventBus());
 		eventStore = EventStoreFactory.getFactory().getEventStore(SchoolBook.class.getSimpleName());
 	}
 
 	public SchoolBookController(final int pagingSize) {
-		this.acknowledgeService = new AcknowledgeServiceImpl();
 		this.wordService = new WordServiceImpl();
 		this.crudService = new SqlCrudService(SchoolBook.SCHEMA, SchoolBook.WORD_TABLE);
 		this.pagingSize = pagingSize;
@@ -257,15 +257,15 @@ public class SchoolBookController extends ControllerHelper {
 				this.crudService.retrieve(id, resWord -> {
 					if (resWord.isRight()) {
 						JsonObject word = resWord.right().getValue();
-						this.acknowledgeService.unacknowledgedUsersForWord(id, res -> {
+						this.acknowledgeService.unacknowledgedUsersForWord(user, id, res -> {
 							if (res.isRight() && res.right().getValue().size() > 0) {
 								this.notification.notifyTimeline(request, "schoolbook.word-resend", user,
 										res.right().getValue(), null, prepareNotificationParams(id, word, user));
 								JsonObject result = new JsonObject().put("word_id", id).put("count",
 										res.right().getValue().size());
 								Renders.renderJson(request, result);
-							}else if(res.right().getValue().size()==0	) {
-								Renders.renderJson(request, new JsonObject().put("word_id", id).put("count",0)	);
+							} else if (res.right().getValue().size() == 0) {
+								Renders.renderJson(request, new JsonObject().put("word_id", id).put("count", 0));
 							} else {
 								JsonObject error = new JsonObject().put("error", res.left().getValue());
 								Renders.renderJson(request, error, 400);

@@ -126,7 +126,8 @@ export abstract class Word extends Model implements Shareable {
         data.ownerName = data.owner_name
         delete data.owner_name;
         //fix owner id
-        data.ownerId = data.owner_id;
+        data.ownerId = data.owner_id || data.owner;
+        delete data.owner;
         delete data.owner_id;
         super(data);
         this.owner = { userId: this.ownerId, displayName: this.ownerName }

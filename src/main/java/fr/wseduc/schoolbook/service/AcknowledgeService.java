@@ -13,5 +13,6 @@ public interface AcknowledgeService {
 	void create(final String wordId, final UserInfos user, final String studentId,
 			final Handler<Either<String, JsonObject>> handler);
 
-	void unacknowledgedUsersForWord(final String wordId, final Handler<Either<String, List<String>>> handler);
+	void unacknowledgedUsersForWord(final UserInfos user, final String wordId,
+			final Handler<Either<String, List<String>>> handler);
 }

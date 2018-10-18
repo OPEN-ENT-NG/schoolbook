@@ -53,7 +53,7 @@
 	            correctWord: {
 	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|updateWord"
 	            },
-	            shareWord: {
+	            manager: {
 	                right: "fr-wseduc-schoolbook-controllers-SchoolBookController|shareResource"
 	            },
 	            printWord: {

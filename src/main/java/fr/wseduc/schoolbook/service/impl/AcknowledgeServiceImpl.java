@@ -2,6 +2,7 @@ package fr.wseduc.schoolbook.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
@@ -10,8 +11,11 @@ import org.entcore.common.user.UserInfos;
 
 import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.schoolbook.service.AcknowledgeService;
+import fr.wseduc.schoolbook.utils.StudentUtils;
 import fr.wseduc.webutils.Either;
+import io.vertx.core.Future;
 import io.vertx.core.Handler;
+import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
@@ -19,10 +23,12 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 
 	private final Sql sql;
 	private final String schema;
+	private final EventBus eb; 
 
-	public AcknowledgeServiceImpl() {
-		sql = Sql.getInstance();
-		schema = SchoolBook.SCHEMA + ".";
+	public AcknowledgeServiceImpl(EventBus eb) {
+		this.sql = Sql.getInstance();
+		this.schema = SchoolBook.SCHEMA + ".";
+		this.eb = eb;
 	}
 
 	@Override
@@ -42,8 +48,8 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 
 	}
 
-	@Override
-	public void unacknowledgedUsersForWord(String wordId, final Handler<Either<String, List<String>>> handler) {
+	private Future<List<String>> getStudentIdsNotAknowledged(String wordId) {
+		Future<List<String>> futureAll = Future.future();
 		String subQuery = String.format("SELECT student_id FROM %sacknowledgment WHERE word_id=?", schema);
 		String query = String.format(//
 				"SELECT user_id FROM %sword_user_recipient wur WHERE wur.user_id NOT IN (%s) AND wur.word_id= ?",
@@ -59,10 +65,37 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 				for (int i = 0; i < userIds.size(); i++) {
 					userIdsList.add(userIds.getJsonObject(i).getString("user_id"));
 				}
-				handler.handle(new Either.Right<>(userIdsList));
+				futureAll.complete(userIdsList);
 			} else {
-				handler.handle(new Either.Left<>(res.left().getValue()));
+				futureAll.fail(res.left().getValue());
 			}
 		}));
+		return futureAll;
+	}
+
+	@Override
+	public void unacknowledgedUsersForWord(UserInfos user, String wordId,
+			final Handler<Either<String, List<String>>> handler) {
+		Future<List<String>> futureStudents = this.getStudentIdsNotAknowledged(wordId);
+		futureStudents.compose(students -> {
+			Future<List<String>> future = Future.future();
+			List<String> all = new ArrayList<>(students);
+			StudentUtils.findRelative(eb, user.getUserId(), new JsonArray(students), relatives -> {
+				if (relatives != null) {
+					List<String> relativeIds = relatives.stream()//
+							.filter(o -> o instanceof JsonObject)//
+							.map(o -> (JsonObject) o).map(o -> o.getString("id")).collect(Collectors.toList());
+					all.addAll(relativeIds);
+				}
+				future.complete(all);
+			});
+			return future;
+		}).setHandler(res -> {
+			if (res.succeeded()) {
+				handler.handle(new Either.Right<String, List<String>>(res.result()));
+			} else {
+				handler.handle(new Either.Left<String, List<String>>(res.cause().getMessage()));
+			}
+		});
 	}
 }

@@ -86,5 +86,5 @@
 	"schoolbook.word.resend": "Rappel de lecture",
 	"schoolbook.resend.success": "Un rappel de lecture a été envoyé aux responsables qui n'ont pas lu le mot",
 	"schoolbook.resend.failed": "Une erreur a empêché l'envoi du rappel de lecture",
-	"schoolbook.owner.noWord.shared": "Personne n'a partagé de mots avec vous pour le moment. Cliquez sur \"Créer un mot\" pour envoyer votre premier mot."
+	"schoolbook.owner.noWord.shared": "Personne n'a partagé de mots avec vous pour le moment."
 }

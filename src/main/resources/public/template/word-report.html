@@ -35,11 +35,11 @@
 					<article>
 						<div class="row">
 							<div class="avatar">
-								<img src="/userbook/avatar/[[wordWithAck.owner]]?thumbnail=100x100">
+								<img src="/userbook/avatar/[[wordWithAck.ownerId]]?thumbnail=100x100">
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a class="valid-color" href="/userbook/annuaire#/[[wordWithAck.owner]]">[[wordWithAck.ownerName]]</a>
+									<a class="valid-color" href="/userbook/annuaire#/[[wordWithAck.ownerId]]">[[wordWithAck.ownerName]]</a>
 									<br><br>
 									<span><i18n>word.acknowledgment.users</i18n> <em ng-repeat="relative in wordWithAck.acknowledgments.all"> [[relative.parentName]]<label ng-if="!$last">, </label></em></span>
 								</p>
@@ -61,11 +61,11 @@
 					<article>
 						<div class="row">
 							<div class="avatar">
-								<img src="/userbook/avatar/[[wordWithOutAck.owner]]?thumbnail=100x100">
+								<img src="/userbook/avatar/[[wordWithOutAck.ownerId]]?thumbnail=100x100">
 							</div>
 							<div class="content horizontal-spacing">
 								<p class="inline">
-									<a href="/userbook/annuaire#/[[wordWithOutAck.owner]]" class="alert-color">[[wordWithOutAck.ownerName]]</a>
+									<a href="/userbook/annuaire#/[[wordWithOutAck.ownerId]]" class="alert-color">[[wordWithOutAck.ownerName]]</a>
 								</p>
 							</div>
 						</div>
@@ -93,7 +93,7 @@
 				<div ng-if="report.word.respNumber > 0">
 					<div class="flex-row align-start" ng-repeat="wordWithResp in report.userWords.all | filter: respFilter">
 						<figure class="centered-text no-margin">
-							<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.owner]]?thumbnail=100x100">
+							<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.ownerId]]?thumbnail=100x100">
 							<br>
 							<a href="/userbook/annuaire#/[[wordWithResp.owner]]">[[wordWithResp.ownerName]]</a>
 						</figure>
