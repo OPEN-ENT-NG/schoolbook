@@ -126,7 +126,7 @@ public class WordServiceImpl implements WordService {
 			groupsAndUserIds.forEach(id -> values.add(id));
 			break;
 		}
-		query += " GROUP BY w.id, us.user_name ORDER BY w.sending_date DESC LIMIT ? OFFSET ?";
+		query += " GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ORDER BY w.sending_date DESC LIMIT ? OFFSET ?";
 		values.add(filters.getPageSize()).add(offset);
 
 		sql.prepared(query, values, SqlResult.parseShared(handler));
@@ -134,15 +134,11 @@ public class WordServiceImpl implements WordService {
 
 	private String getWordSelect() {
 		String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, w.owner as owner_id, us.user_name as owner_name, "
-				+ " COUNT(DISTINCT wur.user_id) AS total, "//
-				+ " COUNT(DISTINCT res.owner || res.student_id) AS resp_number, "//
-				+ " COUNT(DISTINCT ack.student_id) AS ack_number, " //
+				+ " wur.total, wur.responses AS resp_number, wur.acks  AS ack_number, "//
 				+ " json_agg(row_to_json(row(ws.member_id, ws.action)::" + schema + "share_tuple)) as shared, " //
 				+ " array_to_json(array_agg(m_group.group_id)) as groups" //
 				+ " FROM " + schema + "word AS w " //
-				+ " INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " //
-				+ " LEFT JOIN " + schema + "response  AS res ON res.word_id=w.id " //
-				+ " LEFT JOIN " + schema + "acknowledgment AS ack ON ack.word_id = w.id " //
+				+ " INNER JOIN schoolbook.word_stats AS wur ON wur.word_id=w.id " //
 				+ " LEFT JOIN " + schema + "users AS us ON w.owner = us.id "//
 				+ " LEFT JOIN " + schema + "word_shares as ws ON w.id=ws.resource_id "//
 				+ " LEFT JOIN " + schema + "members as m_group ON ws.member_id=m_group.group_id AND m_group.group_id IS NOT NULL ";
@@ -184,7 +180,7 @@ public class WordServiceImpl implements WordService {
 			public void handle(Either<String, JsonArray> event) {
 				if (event.isRight()) {
 					final JsonArray report = event.right().getValue();
-					final String wordQuery = getWordSelect() + " WHERE w.id = ? GROUP BY w.id, us.user_name";
+					final String wordQuery = getWordSelect() + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
 
 					sql.prepared(wordQuery, new JsonArray().add(Sql.parseId(wordId)),
 							SqlResult.parseSharedUnique(new Handler<Either<String, JsonObject>>() {
