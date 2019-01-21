@@ -30,6 +30,7 @@ import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.sql.ShareAndOwner;
+import org.entcore.common.notification.NotificationUtils;
 import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
@@ -239,6 +240,7 @@ public class SchoolBookController extends ControllerHelper {
 				.put("wordTitle", wordTitle)//
 				.put("pushNotif", new JsonObject().put("title", "schoolbook.push.notif.publish").put("body",
 						user.getUsername() + " : " + wordTitle));
+		params.put("preview", NotificationUtils.htmlContentToPreview(word.getString("text")));
 		return params;
 	}
 
@@ -384,13 +386,13 @@ public class SchoolBookController extends ControllerHelper {
 
 											userIds.addAll(relativeRecipient);
 
-											sendNotification(request, wordId, user, userIds, word.getString("title"));
+											sendNotification(request, wordId, user, userIds, word.getString("title"), word.getString("text"));
 
 											Renders.created(request);
 
 										} else {
 											log.warn("No relative found for notification when creating the word");
-											sendNotification(request, wordId, user, userIds, word.getString("title"));
+											sendNotification(request, wordId, user, userIds, word.getString("title"), word.getString("text"));
 											Renders.created(request);
 										}
 									}
@@ -406,7 +408,7 @@ public class SchoolBookController extends ControllerHelper {
 	}
 
 	private void sendNotification(final HttpServerRequest request, final String resourceId, final UserInfos user,
-			final List<String> recipientSet, final String wordTitle) {
+			final List<String> recipientSet, final String wordTitle, final String text) {
 		final JsonObject params = new JsonObject()
 				.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())
 				.put("username", user.getUsername()).put("wordTitle", wordTitle)
@@ -414,7 +416,7 @@ public class SchoolBookController extends ControllerHelper {
 				.put("pushNotif", new JsonObject().put("title", "schoolbook.push.notif.publish").put("body",
 						user.getUsername() + " : " + wordTitle));
 
-		this.notification.notifyTimeline(request, "schoolbook.publish", user, recipientSet, null, params);
+		this.notification.notifyTimeline(request, "schoolbook.publish", user, recipientSet, null, null, params, false, NotificationUtils.htmlContentToPreview(text));
 	}
 
 	@Delete("/delete/:id")
