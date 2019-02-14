@@ -1,6 +1,8 @@
 package fr.wseduc.schoolbook.service.impl;
 
 
+import io.vertx.core.Vertx;
+import org.entcore.common.service.impl.SqlRepositoryEvents;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
@@ -13,14 +15,77 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.user.UserUtils;
 
-public class SchoolBookRepositoryEvents implements RepositoryEvents{
+import java.util.HashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
+
+    public SchoolBookRepositoryEvents(Vertx vertx) {
+        super(vertx);
+    }
 
     private static final Logger log = LoggerFactory.getLogger(SchoolBookRepositoryEvents.class);
 
     @Override
-    public void exportResources(String exportId, String userId, JsonArray groups, String exportPath, String locale, String host, Handler<Boolean> handler) {
-        log.warn("[SchoolBookRepositoryEvents] exportResources is not implemented");
+    public void exportResources(String exportId, String userId, JsonArray groups, String exportPath,
+                                String locale, String host, Handler<Boolean> handler) {
+            UserUtils.getSessionByUserId(vertx.eventBus(), userId, session -> {
+                JsonArray childrenIds = new JsonArray(UserUtils.sessionToUserInfos(session).getChildrenIds());
+                exportResources(exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
+            });
+    }
+
+    private void exportResources(String exportId, String userId, JsonArray childrenIds, JsonArray groups, String exportPath,
+                                String locale, String host, Handler<Boolean> handler) {
+
+        final HashMap<String,JsonArray> queries = new HashMap<String, JsonArray>();
+
+        final String acknowledgmentTable = "schoolbook.acknowledgment",
+                groupsTable = "schoolbook.groups",
+                membersTable = "schoolbook.members",
+                responseTable = "schoolbook.response",
+                usersTable = "schoolbook.users",
+                wordTable = "schoolbook.word",
+                word_sharesTable = "schoolbook.word_shares",
+                word_statsTable = "schoolbook.word_stats",
+                word_user_recipientTable = "schoolbook.word_user_recipient";
+
+        JsonArray params = new JsonArray().add(userId).add(userId).addAll(groups).add(userId).addAll(childrenIds);
+
+        String queryWord =
+                "SELECT DISTINCT word.* " +
+                        "FROM " + wordTable + " " +
+                        "LEFT JOIN " + word_sharesTable + " wordS ON word.id = wordS.resource_id " +
+                        "LEFT JOIN " + membersTable + " mem ON wordS.member_id = mem.id " +
+                        "LEFT JOIN " + word_user_recipientTable + " wordUR ON word.id = wordUR.word_id " +
+                        "WHERE word.owner = ? " +
+                        "OR mem.user_id = ? " +
+                        ((groups != null && !groups.isEmpty()) ? "OR mem.group_id IN " + Sql.listPrepared(groups.getList()) : "") + " " +
+                        "OR wordUR.user_id = ? " +
+                        ((childrenIds != null && !childrenIds.isEmpty()) ? "OR wordUR.user_id IN " + Sql.listPrepared(childrenIds.getList()) : "");
+        queries.put(wordTable,new SqlStatementsBuilder().prepared(queryWord,params).build());
+
+        String queryResponse =
+                "SELECT DISTINCT res.* " +
+                        "FROM " + responseTable + " res " +
+                        "WHERE res.word_id IN (" + queryWord.replace("*","id") + ")";
+        queries.put(responseTable,new SqlStatementsBuilder().prepared(queryResponse,params).build());
+
+        AtomicBoolean exported = new AtomicBoolean(false);
+
+        createExportDirectory(exportPath, locale, new Handler<String>() {
+            @Override
+            public void handle(String path) {
+                if (path != null) {
+                    exportTables(queries, new JsonArray(), path, exported, handler);
+                }
+                else {
+                    handler.handle(exported.get());
+                }
+            }
+        });
     }
 
     @Override

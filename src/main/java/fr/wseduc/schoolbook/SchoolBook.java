@@ -25,7 +25,7 @@ public class SchoolBook extends BaseServer {
 		super.start();
 		final EventBus eb = getEventBus(vertx);
 
-		setRepositoryEvents(new SchoolBookRepositoryEvents());
+		setRepositoryEvents(new SchoolBookRepositoryEvents(vertx));
 
 		SqlConf schoolBookConf = SqlConfs.createConf(SchoolBookController.class.getName());
 		schoolBookConf.setSchema(SCHEMA);
