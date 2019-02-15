@@ -32,6 +32,7 @@ import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.sql.ShareAndOwner;
 import org.entcore.common.notification.NotificationUtils;
 import org.entcore.common.service.impl.SqlCrudService;
+import org.entcore.common.share.ShareInfosQuery;
 import org.entcore.common.user.UserInfos;
 import org.entcore.common.user.UserUtils;
 import org.entcore.common.utils.StringUtils;
@@ -293,29 +294,32 @@ public class SchoolBookController extends ControllerHelper {
 			badRequest(request);
 			return;
 		}
-		getUserInfos(eb, request, new Handler<UserInfos>() {
-			@Override
-			public void handle(final UserInfos user) {
-				if (user != null) {
-					shareService.shareInfos(user.getUserId(), id, I18n.acceptLanguage(request),
-							request.params().get("search"), new Handler<Either<String, JsonObject>>() {
-								@Override
-								public void handle(Either<String, JsonObject> event) {
-									final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
-									if (event.isRight()) {
-										JsonObject result = event.right().getValue();
-										// DONT NED TO FILTER ACTIONS => ONLY 1 TYPE OF RESOURCE (word)
-										handler.handle(new Either.Right<String, JsonObject>(result));
-									} else {
-										handler.handle(
-												new Either.Left<String, JsonObject>("Error finding shared resource."));
-									}
-								}
-							});
-
-				} else {
-					unauthorized(request);
-				}
+		getUserInfos(eb, request, user -> {
+			if (user != null) {
+				String search = request.params().get("search");
+				ShareInfosQuery query = new ShareInfosQuery(search);
+				// filter users
+				query.getOnlyUsersWithProfiles().add(ShareInfosQuery.USER_PROFILE_TEACHER);
+				query.getOnlyUsersWithProfiles().add(ShareInfosQuery.USER_PROFILE_PERSONNEL);
+				query.getOnlyUsersWithProfiles().add(ShareInfosQuery.USER_PROFILE_GUEST);
+				// filter groups
+				query.getOnlyGroupsWithFilters().add(ShareInfosQuery.GROUP_FILTER_TEACHER);
+				query.getOnlyGroupsWithFilters().add(ShareInfosQuery.GROUP_FILTER_PERSONNEL);
+				query.getOnlyGroupsWithFilters().add(ShareInfosQuery.GROUP_FILTER_ADMINLOCAL);
+				query.getOnlyGroupsWithFilters().add(ShareInfosQuery.GROUP_FILTER_GUEST);
+				shareService.shareInfos(user.getUserId(), id, I18n.acceptLanguage(request),query , event -> {
+					final Handler<Either<String, JsonObject>> handler = defaultResponseHandler(request);
+					if (event.isRight()) {
+						JsonObject result = event.right().getValue();
+						// DONT NED TO FILTER ACTIONS => ONLY 1 TYPE OF RESOURCE (word)
+						handler.handle(new Either.Right<String, JsonObject>(result));
+					} else {
+						handler.handle(
+								new Either.Left<String, JsonObject>("Error finding shared resource."));
+					}
+				});
+			} else {
+				unauthorized(request);
 			}
 		});
 	}
