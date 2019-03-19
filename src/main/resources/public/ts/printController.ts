@@ -1,4 +1,4 @@
-import { routes, model, ng } from 'entcore';
+import { routes, model, ng, moment } from 'entcore';
 import { OwnerWord } from './model';
 
 export let printController = ng.controller('PrintController', [
@@ -23,6 +23,9 @@ export let printController = ng.controller('PrintController', [
 				})
 			}
 		})
+		$scope.formatDate = function (date) {
+			return moment.utc(date).local().format('DD-MM-YYYY');
+		};
 	}
 	]);
 
