@@ -238,6 +238,7 @@ public class SchoolBookController extends ControllerHelper {
 				.put("username", user.getUsername())//
 				.put("userUri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType())//
 				.put("wordUri", String.format("/schoolbook#/word/%s", wordId))//
+				.put("resourceUri", String.format("/schoolbook#/word/%s", wordId))//
 				.put("wordTitle", wordTitle)//
 				.put("pushNotif", new JsonObject().put("title", "schoolbook.push.notif.publish").put("body",
 						user.getUsername() + " : " + wordTitle));
