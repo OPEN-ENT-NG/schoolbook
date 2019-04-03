@@ -251,6 +251,7 @@ export class OwnerWord extends Word {
             http().get('/schoolbook/word/' + this.id).done((data) => {
                 this.title = data.title;
                 this.text = data.text;
+                this.sendingDate = data.sending_date;
                 resolve(true);
             }).error((e) => {
                 parseAndNotifyError(e);
