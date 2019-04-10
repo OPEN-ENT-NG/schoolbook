@@ -1,4 +1,5 @@
 {
-  "default­-frequency" : "NEVER",
-  "restrict" : "INTERNAL"
+  "default-frequency" : "NEVER",
+  "restrict" : "INTERNAL",
+  "push-notif" : true
 }

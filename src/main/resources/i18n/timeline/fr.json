@@ -17,5 +17,6 @@
     "schoolbook.notify.resend":"attend une confirmation de votre part concernant le mot du carnet de liaison",
     "schoolbook.modifyresponse":"Modification d'une réponse",
 	"schoolbook.word-resend":"Rappel de lecture",
-	"schoolbook.word-shared":"Partage d'un mot"
+	"schoolbook.word-shared":"Partage d'un mot",
+    "pushnotif.schoolbook.acknowledge": "Confirmation de lecture"
 }

@@ -16,6 +16,7 @@ import fr.wseduc.webutils.http.Renders;
 import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.http.filter.ResourceFilter;
 import org.entcore.common.http.filter.sql.OwnerOnly;
+import org.entcore.common.notification.NotificationUtils;
 import org.entcore.common.service.impl.SqlCrudService;
 import org.entcore.common.user.UserInfos;
 import org.vertx.java.core.http.RouteMatcher;
@@ -37,6 +38,7 @@ public class RelationController extends ControllerHelper {
 	private final ResponseService responseService;
 	private AcknowledgeService acknowledgeService;
 	private final SqlCrudService wordCrudService;
+	private final Renders render;
 
 	private enum NotificationType {
 		RESPONSE, MODIFY_RESPONSE, ACKNOWLEDGE
@@ -53,7 +55,9 @@ public class RelationController extends ControllerHelper {
 		this.responseService = new ResponseServiceImpl();
 
 		this.wordCrudService = new SqlCrudService(SchoolBook.SCHEMA, SchoolBook.WORD_TABLE, null,
-				new JsonArray().add("title").add("owner"), null);
+				new JsonArray().add("title").add("owner").add("text"), null);
+
+		render = new Renders(vertx, config);
 	}
 
 	@Post("/relation/reply/:wordId")
@@ -238,24 +242,47 @@ public class RelationController extends ControllerHelper {
 		final List<String> recipients = new ArrayList<>();
 		recipients.add(recipient);
 
-		String notificationName;
+        wordCrudService.retrieve(resourceId, new Handler<Either<String, JsonObject>>() {
+            @Override
+            public void handle(Either<String, JsonObject> event) {
 
-		final JsonObject params = new JsonObject();
+                String notificationName;
 
-		if (NotificationType.RESPONSE.equals(notificationType)
-				|| NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
-			notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
-			params.put("resourceUri", "/schoolbook#/report/" + resourceId);
-		} else {
-			notificationName = "acknowledge";
-		}
+                final JsonObject params = new JsonObject();
+                JsonObject preview = null;
 
-		params.put("wordTitle", wordTitle);
-		params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
-		params.put("username", user.getUsername());
+                if (event.isRight()) {
+                    final JsonObject word = event.right().getValue();
+                    final JsonObject prev = NotificationUtils.htmlContentToPreview(word.getString("text"));
+                    preview = prev;
+                } else {
+                    Renders.renderError(request);
+                }
 
-		this.notification.notifyTimeline(request, "schoolbook." + notificationName, user, recipients, resourceId,
-				params);
+                if (NotificationType.RESPONSE.equals(notificationType)
+                        || NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
+                    notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
+                    params.put("resourceUri", "/schoolbook#/report/" + resourceId);
+                } else {
+                    notificationName = "acknowledge";
+                    params.put("resourceUri", "/schoolbook#/word/" + resourceId);
+                    // acknowledge notifcations are restricted as "INTERNAL", don't send push-notifs
+                    //params.put("pushNotif", new JsonObject().put("title", "pushnotif.schoolbook.acknowledge").put("body",
+                    //        user.getUsername() + " : " + wordTitle));
+                }
+
+                params.put("wordTitle", wordTitle);
+                params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
+                params.put("username", user.getUsername());
+
+                RelationController.this.notification.notifyTimeline(
+                        request, "schoolbook." + notificationName,
+                        user, recipients,
+                        resourceId, null,
+                        params, false, notificationName == "acknowledge" ? preview : null
+                );
+            }
+        });
 	}
 
 }
