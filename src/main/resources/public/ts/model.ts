@@ -197,15 +197,12 @@ export class NewWord extends Word {
             delete u.groupOrUser;
             delete u['login'];
             delete u.type;
+            delete u.selected;
         })
 
         return new Promise((resolve, reject) => {
             http().postJson('/schoolbook/word', this.toJSON()).done((data) => {
                 resolve(true);
-                data.owner = {
-                    displayName: model.me.username,
-                    userId: model.me.userId
-                };
             }).error((e) => {
                 parseAndNotifyError(e);
                 reject();
