@@ -459,21 +459,27 @@ export class SchoolBook extends Model {
         this.words.removeAll();
     }
 
-    loadWords(params?: string | SchoolbookFilters, clean: boolean = false) {
+    loadWords(params?: string | SchoolbookFilters, clean: boolean = false, cb: () => void = () => {}) {
         if (typeof params == "string")
-            this.loadWordsUser(params);
+            this.loadWordsUser(params, cb);
         else {
-            clean && this.clearWords();
-            this.loadWordsOwner(params);
+            // clean && this.clearWords();
+            clean && (() => {
+                this.eof = false;
+                this.loading = false;
+                this.page = 0;
+            })();
+            this.loadWordsOwner(params, cb);
         }
     }
 
-    private loadWordsOwner(params: SchoolbookFilters = schoolbookFiltersDefault) {
+    private loadWordsOwner(params: SchoolbookFilters = schoolbookFiltersDefault, cb: () => void = () => { }) {
         if (this.eof || this.loading)
             return;
         this.loading = true;
         let content = { "page": this.page, ...params };
         http().postJson("/schoolbook/list", content).done((words) => {
+            this.page === 0 && this.clearWords();
             if (words.length == 0) {
                 this.eof = true;
             } else {
@@ -483,14 +489,18 @@ export class SchoolBook extends Model {
             }
             this.loading = false;
             this.page++;
+            cb();
+        }).error(() => {
+            cb();
         })
     }
 
-    private loadWordsUser(studentId: string) {
+    private loadWordsUser(studentId: string, cb: () => void = () => { }) {
         if (this.eof || this.loading)
             return;
         this.loading = true;
         http().get("/schoolbook/list/" + this.page + "/" + studentId).done((words) => {
+            this.page === 0 && this.clearWords();
             if (words.length == 0) {
                 this.eof = true;
             } else {
@@ -500,6 +510,9 @@ export class SchoolBook extends Model {
             }
             this.loading = false;
             this.page++;
+            cb();
+        }).error(() => {
+            cb();
         })
     }
 }

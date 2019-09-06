@@ -15,8 +15,10 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		template.open('userView', '');
 
 		$scope.updateFilter = function (filter: SchoolBookFilter) {
-			schoolBook.loadWords({ filter }, $scope.filter != filter);
-			$scope.filter = filter;
+			schoolBook.loadWords({ filter }, $scope.filter != filter, () => {
+				$scope.filter = filter;
+				$scope.$apply();
+			});
 		}
 
 		$scope.isCurrentFilter = function (filter: SchoolBookFilter) {

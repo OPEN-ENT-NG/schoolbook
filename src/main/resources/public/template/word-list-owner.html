@@ -1,4 +1,4 @@
-<div class="row">
+<div class="row" ng-if="!isCurrentFilter(filters.Any) || isCurrentFilter(filters.Any) && words.all && words.length() != 0">
     <button class="right-magnet" ng-click="initNewWord()"><i18n>schoolbook.createWord</i18n></button>
     <hr/>
     <div class="twelve tabs heading-tabs">
@@ -22,20 +22,30 @@
 
 <div ng-if="!words.all || words.length() == 0">
 
-    <hr>
-    <div class="info reduce-block-eight flex-row align-center justify-center nine margin-auto">
+    <div class="emptyscreen" ng-if="!isCurrentFilter(filters.Shared)">
+        <h2 class="emptyscreen-header">
+            <i18n>empty.schoolbook.creation.title</i18n>
+        </h2>
+        <img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
+        <p class="emptyscreen-footer">
+            <i18n>empty.schoolbook.creation</i18n>
+        </p>
+        <a class="button" ng-click="initNewWord()">
+            <i18n>schoolbook.createWord</i18n>
+        </a>
+    </div>
 
-        <i class="schoolbook horizontal-spacing-twice"></i>
-
-        <span class="left-text vertical-spacing-twice eight">
-            <b class="medium-text" ng-if="!isCurrentFilter(filters.Shared)">
-                <i18n>schoolbook.owner.noWord</i18n>
-            </b>
-            <b class="medium-text" ng-if="isCurrentFilter(filters.Shared)">
-                <i18n>schoolbook.owner.noWord.shared</i18n>
-            </b>
-        </span>
-
+    <div class="emptyscreen" ng-if="isCurrentFilter(filters.Shared)">
+        <h2 class="emptyscreen-header">
+            <i18n>empty.schoolbook.shared.title</i18n>
+        </h2>
+        <img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
+        <p class="emptyscreen-footer">
+            <i18n>empty.schoolbook.shared</i18n>
+        </p>
+        <a class="button" ng-click="initNewWord()">
+            <i18n>schoolbook.createWord</i18n>
+        </a>
     </div>
 
 </div>

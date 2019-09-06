@@ -1,15 +1,14 @@
 
 
 <div ng-if="!words || words.length() == 0">
-	<hr>
-	<div class="info reduce-block-eight flex-row align-center justify-center nine margin-auto">
-
-		<i class="schoolbook horizontal-spacing-twice"></i>
-
-		<span class="left-text vertical-spacing-twice eight">
-            <i18n>schoolbook.other.noWord</i18n>
-        </span>
-
+	<div class="emptyscreen">
+		<h2 class="emptyscreen-header">
+			<i18n>empty.schoolbook.consultation.title</i18n>
+		</h2>
+		<img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
+		<p class="emptyscreen-footer">
+			<i18n>empty.schoolbook.consultation</i18n>
+		</p>
 	</div>
 </div>
 

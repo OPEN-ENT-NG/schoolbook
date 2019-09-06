@@ -13,46 +13,6 @@
 	<portal>
 		<div>
 			<container template="main"></container>
-			<!-- Création -->
-			<div class="emptyscreen">
-				<h2 class="emptyscreen-header"><i18n>empty.schoolbook.creation.title</i18n></h2>
-				<img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
-				<p class="emptyscreen-footer">
-						<i18n>empty.schoolbook.creation</i18n>
-				</p>
-				<a class="button" ng-click="initNewWord()"><i18n>schoolbook.createWord</i18n></a>
-			</div>
-			<!-- Consultation -->
-			<div class="emptyscreen">
-				<h2 class="emptyscreen-header"><i18n>empty.schoolbook.consultation.title</i18n></h2>
-				<img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
-				<p class="emptyscreen-footer">
-					<i18n>empty.schoolbook.consultation</i18n>
-				</p>
-			</div>
-			<!-- Partagés -->
-			<div class="emptyscreen">
-				<h2 class="emptyscreen-header"><i18n>empty.schoolbook.shared.title</i18n></h2>
-				<img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
-				<p class="emptyscreen-footer">
-					<i18n>empty.schoolbook.shared</i18n>
-				</p>
-			</div>
-			<!-- Si les filtres sont tous désactivés -->
-			<div class="emptyscreen">
-				<h2 class="emptyscreen-header"><i18n>empty.filters.title</i18n></h2>
-				<img class="emptyscreen-image__mini" src="/assets/themes/entcore-css-lib/images/empty-filters.svg">
-				<p class="emptyscreen-footer">
-					<i18n>empty.filters</i18n>
-				</p>
-			</div>
-			<!-- Si la corbeille est vide -->
-			<div class="emptyscreen" ng-if="isTrashFolder()">
-				<img class="emptyscreen-image" src="/assets/themes/entcore-css-lib/images/empty-trash.svg">
-				<p class="emptyscreen-footer">
-					<i18n>empty.trash3</i18n>
-				</p>
-			</div>
 		</div>
 	</portal>
 	</body>
