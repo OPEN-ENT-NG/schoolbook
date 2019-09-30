@@ -29,15 +29,15 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
     private static final Logger log = LoggerFactory.getLogger(SchoolBookRepositoryEvents.class);
 
     @Override
-    public void exportResources(String exportId, String userId, JsonArray groups, String exportPath,
+    public void exportResources(JsonArray resourcesIds, String exportId, String userId, JsonArray groups, String exportPath,
                                 String locale, String host, Handler<Boolean> handler) {
             UserUtils.getSessionByUserId(vertx.eventBus(), userId, session -> {
                 JsonArray childrenIds = new JsonArray(UserUtils.sessionToUserInfos(session).getChildrenIds());
-                exportResources(exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
+                exportResources(resourcesIds, exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
             });
     }
 
-    private void exportResources(String exportId, String userId, JsonArray childrenIds, JsonArray groups, String exportPath,
+    private void exportResources(JsonArray resourcesIds, String exportId, String userId, JsonArray childrenIds, JsonArray groups, String exportPath,
                                 String locale, String host, Handler<Boolean> handler) {
 
         final HashMap<String,JsonArray> queries = new HashMap<String, JsonArray>();
@@ -53,6 +53,14 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
                 word_user_recipientTable = "schoolbook.word_user_recipient";
 
         JsonArray params = new JsonArray().add(userId).add(userId).addAll(groups).add(userId).addAll(childrenIds);
+        JsonArray resourcesIdsAndParams = params;
+        String resourcesList = "";
+
+        if(resourcesIds != null)
+        {
+            resourcesIdsAndParams = new JsonArray().addAll(resourcesIds).addAll(params);
+            resourcesList = Sql.listPrepared(resourcesIds);
+        }
 
         String queryWord =
                 "SELECT DISTINCT word.* " +
@@ -60,18 +68,20 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
                         "LEFT JOIN " + word_sharesTable + " wordS ON word.id = wordS.resource_id " +
                         "LEFT JOIN " + membersTable + " mem ON wordS.member_id = mem.id " +
                         "LEFT JOIN " + word_user_recipientTable + " wordUR ON word.id = wordUR.word_id " +
-                        "WHERE word.owner = ? " +
-                        "OR mem.user_id = ? " +
-                        ((groups != null && !groups.isEmpty()) ? "OR mem.group_id IN " + Sql.listPrepared(groups.getList()) : "") + " " +
-                        "OR wordUR.user_id = ? " +
-                        ((childrenIds != null && !childrenIds.isEmpty()) ? "OR wordUR.user_id IN " + Sql.listPrepared(childrenIds.getList()) : "");
-        queries.put(wordTable,new SqlStatementsBuilder().prepared(queryWord,params).build());
+                        "WHERE " +
+                          (resourcesIds != null ? ("word.id IN " + resourcesList + " AND ") : "") +
+                          "(word.owner = ? " +
+                          "OR mem.user_id = ? " +
+                          ((groups != null && !groups.isEmpty()) ? "OR mem.group_id IN " + Sql.listPrepared(groups.getList()) : "") + " " +
+                          "OR wordUR.user_id = ? " +
+                          ((childrenIds != null && !childrenIds.isEmpty()) ? "OR wordUR.user_id IN " + Sql.listPrepared(childrenIds.getList()) : "") + ")";
+        queries.put(wordTable,new SqlStatementsBuilder().prepared(queryWord, resourcesIdsAndParams).build());
 
         String queryResponse =
                 "SELECT DISTINCT res.* " +
                         "FROM " + responseTable + " res " +
                         "WHERE res.word_id IN (" + queryWord.replace("*","id") + ")";
-        queries.put(responseTable,new SqlStatementsBuilder().prepared(queryResponse,params).build());
+        queries.put(responseTable,new SqlStatementsBuilder().prepared(queryResponse, resourcesIdsAndParams).build());
 
         AtomicBoolean exported = new AtomicBoolean(false);
 
