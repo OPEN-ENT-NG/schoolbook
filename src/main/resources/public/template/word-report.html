@@ -95,7 +95,8 @@
 						<figure class="centered-text no-margin">
 							<img class="round square-large" ng-src="/userbook/avatar/[[wordWithResp.ownerId]]?thumbnail=100x100">
 							<br>
-							<a href="/userbook/annuaire#/[[wordWithResp.owner]]">[[wordWithResp.ownerName]]</a>
+							<a ng-if="wordWithResp.ownerName" href="/userbook/annuaire#/[[wordWithResp.owner]]">[[wordWithResp.ownerName]]</a>
+							<i18n ng-if="!wordWithResp.ownerName">schoolbook.deletedUser</i18n>
 						</figure>
 
 						<div class="row notification bubble-right">
@@ -106,7 +107,8 @@
 									</div>
 									<div class="content horizontal-spacing">
 										<p class="inline">
-											<a href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
+											<a ng-if="response.parentName" href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
+											<i18n ng-if="!response.parentName">schoolbook.deletedUser</i18n>
 											<br><br>
 											<span class="small-text">[[response.comment]]</span>
 										</p>
