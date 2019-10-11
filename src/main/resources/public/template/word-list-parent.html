@@ -23,19 +23,17 @@
 
 
 <div ng-if="!words || words.length() == 0">
-
 	<div class="emptyscreen">
 		<h2 class="emptyscreen-header">
 			<i18n>empty.schoolbook.consultation.title</i18n>
 		</h2>
 		<img class="emptyscreen-image__mini" src="/schoolbook/public/img/empty-schoolbook.svg">
 		<p class="emptyscreen-footer">
-			<i18n>empty.schoolbook.consultation</i18n>
+			<i18n ng-if="children.length <= 1">empty.schoolbook.consultation</i18n>
+			<i18n ng-if="children.length > 1">empty.schoolbook.child</i18n>
 		</p>
 	</div>
-
 </div>
-
 
 <div class="flex-row align-start reduce-block-eight" ng-repeat="word in words.all" bottom-scroll="loadWords(selectedChild.id)">
 

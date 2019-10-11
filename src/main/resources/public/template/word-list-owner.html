@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<div ng-if="!words.all || words.length() == 0">
+<div ng-if="!words.all || words.length() == 0" style="clear: left">
 
     <div class="emptyscreen" ng-if="!isCurrentFilter(filters.Shared)">
         <h2 class="emptyscreen-header">
@@ -30,7 +30,7 @@
         <p class="emptyscreen-footer">
             <i18n>empty.schoolbook.creation</i18n>
         </p>
-        <a class="button" ng-click="initNewWord()">
+        <a class="button" ng-click="initNewWord()" ng-hide="!isCurrentFilter(filters.Any) || isCurrentFilter(filters.Any) && words.all && words.length() != 0">
             <i18n>schoolbook.createWord</i18n>
         </a>
     </div>
@@ -43,7 +43,7 @@
         <p class="emptyscreen-footer">
             <i18n>empty.schoolbook.shared</i18n>
         </p>
-        <a class="button" ng-click="initNewWord()">
+        <a class="button" ng-click="initNewWord()" ng-hide="!isCurrentFilter(filters.Any) || isCurrentFilter(filters.Any) && words.all && words.length() != 0">
             <i18n>schoolbook.createWord</i18n>
         </a>
     </div>
