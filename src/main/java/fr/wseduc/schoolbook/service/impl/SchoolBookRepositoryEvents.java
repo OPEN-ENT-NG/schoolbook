@@ -24,6 +24,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 
     public SchoolBookRepositoryEvents(Vertx vertx) {
         super(vertx);
+        this.mainResourceName = "word";
     }
 
     private static final Logger log = LoggerFactory.getLogger(SchoolBookRepositoryEvents.class);
