@@ -101,7 +101,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 
     @Override
     public void importResources(String importId, String userId, String userLogin, String username, String importPath, String locale,
-        Handler<JsonObject> handler)
+        boolean forceImportAsDuplication, Handler<JsonObject> handler)
     {
         // We first need to recreate members and users rows
         SqlStatementsBuilder builder = new SqlStatementsBuilder();
@@ -118,7 +118,8 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
                 tablesWithId.put("word", "DEFAULT");
                 tablesWithId.put("response", "DEFAULT");
 
-                importTables(importPath, "schoolbook", tables, tablesWithId, userId, username, new SqlStatementsBuilder(), handler);
+                importTables(importPath, "schoolbook", tables, tablesWithId, userId, username, locale, new SqlStatementsBuilder(),
+                    forceImportAsDuplication, handler);
             } else {
                 log.error(title	+ " : Failed to create users/members for import." + message.body().getString("message"));
                 handler.handle(new JsonObject().put("status", "error"));
@@ -128,7 +129,8 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
     }
 
     @Override
-    public JsonArray transformResults(JsonArray fields, JsonArray results, String userId, String username, SqlStatementsBuilder builder, String table) {
+    public JsonArray transformResults(JsonArray fields, JsonArray results, String userId, String username, SqlStatementsBuilder builder,
+        String table, boolean forceImportAsDuplication, String duplicationSuffix) {
 
         final int indexOwner = fields.getList().indexOf("owner");
         final int indexWord = fields.getList().indexOf("word_id");
