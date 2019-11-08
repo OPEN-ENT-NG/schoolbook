@@ -1,10 +1,10 @@
-<wizard on-cancel="cancelNewWord()" on-finish="saveNewWord()" class="schoolbook-word">
+<wizard on-cancel="cancelNewWord()" on-finish="saveNewWord()" class="schoolbook-word" guard-root>
 
     <step next-condition="newWord.title && newWord.text ? true : false">
         <h1><i class="file-text-o"></i><i18n>word.content</i18n></h1>
         <h2 class="bottom-spacing-twice"><i18n>word.content.title</i18n></h2>
         <input type="text" ng-model="newWord.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
-        <editor ng-model="newWord.text"></editor>
+        <editor ng-model="newWord.text" input-guard></editor>
     </step>
 
     <step on-next="newWord.countOfStudents()" next-condition="newWord.selectedGroups.length > 0 || newWord.selectedUsers.length > 0 ? true : false">

@@ -3,17 +3,17 @@
     <hr/>
     <div class="twelve tabs heading-tabs">
         <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Any)}">
-            <a href="" ng-click="updateFilter(filters.Any)">
+            <a href="" navigation-trigger="updateFilter(filters.Any)">
                 <span><i18n>schoolbook.words.all</i18n></span>
             </a>
         </header>
         <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Owned)}">
-            <a href="" ng-click="updateFilter(filters.Owned)">
+            <a href="" navigation-trigger="updateFilter(filters.Owned)">
                 <span><i18n>schoolbook.words.mine</i18n></span>
             </a>
         </header>
         <header class="horizontal-spacing-twice" ng-class="{selected: isCurrentFilter(filters.Shared)}">
-            <a href="" ng-click="updateFilter(filters.Shared)">
+            <a href="" navigation-trigger="updateFilter(filters.Shared)">
                 <span><i18n>schoolbook.words.shared</i18n></span>
             </a>
         </header>
@@ -119,10 +119,10 @@
             <p class="info tuto reduce-block-eight">
                 <b><i18n>tuto.correct.word</i18n></b>
             </p>
-        <div class="row">
+        <div class="row" guard-root>
             <input type="text" ng-model="word.title" i18n-placeholder="word.title.placeholder" class="twelve cell" required/>
-            <editor ng-model="word.text"></editor>
-            <button class="right-magnet" ng-click="correctWord(word); word.wordEditing=false" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
+            <editor ng-model="word.text" input-guard></editor>
+            <button class="right-magnet" reset-guard="correctWord(word);" ng-disabled="!word.title || !word.text"><i18n>correct</i18n></button>
             <button class="right-magnet" ng-click="word.wordEditing=false"><i18n>cancel</i18n></button>
         </div>
     </section>

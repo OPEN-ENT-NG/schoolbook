@@ -1,4 +1,4 @@
-import { notify, template, ng, http } from 'entcore';
+import { notify, template, ng, http, navigationGuardService } from 'entcore';
 import { schoolBook, NewWord, VisibleGroupUser, Report, SchoolBookFilter, GroupOrUser } from './model';
 import { moment } from 'entcore';
 
@@ -133,29 +133,28 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			$scope.$apply();
 		}
 
-		$scope.saveNewWord = function () {
-			template.open('userView', 'word-list-owner');
+		$scope.saveNewWord = async function () {
 			$scope.words.slidedIndex = 0;
-			$scope.newWord.create().then(function (ok) {
-				if (ok) {
-					schoolBook.clearWords();
-					notify.info('schoolbook.notify.saved');
-					$scope.loadWords();
-				} else {
-					template.open('userView', 'new-word');
-				}
-			})
+			const ok = await $scope.newWord.create();
+			if (ok) {
+				navigationGuardService.resetAll();
+				template.open('userView', 'word-list-owner');
+				schoolBook.clearWords();
+				notify.info('schoolbook.notify.saved');
+				$scope.loadWords();
+			} else {
+				template.open('userView', 'new-word');
+			}
 		};
 
-		$scope.correctWord = function (word) {
-			word.save().then((bool) => {
-				if (bool) {
-					notify.info('schoolbook.notify.modified');
-					word.wordEditing = false;
-					word.slided = true;
-					$scope.$apply();
-				}
-			});
+		$scope.correctWord = async function (word) {
+			const bool = await word.save();
+			if (bool) {
+				notify.info('schoolbook.notify.modified');
+				word.wordEditing = false;
+				word.slided = true;
+				$scope.$apply();
+			}
 		}
 
 		$scope.removeWord = function (word) {
@@ -192,6 +191,7 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		}
 
 		$scope.cancelNewWord = function () {
+			navigationGuardService.resetAll();
 			this.newWord = new NewWord();
 			template.open('userView', 'word-list-owner');
 		};
