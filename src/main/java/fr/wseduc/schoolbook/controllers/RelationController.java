@@ -30,6 +30,7 @@ import io.vertx.core.json.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static fr.wseduc.webutils.request.RequestUtils.bodyToJson;
 import static org.entcore.common.user.UserUtils.getUserInfos;
@@ -238,49 +239,48 @@ public class RelationController extends ControllerHelper {
 
 	private void sendNotification(final HttpServerRequest request, final NotificationType notificationType,
 			final UserInfos user, final String recipient, final String wordTitle, final String resourceId) {
+		shareService.findUserIdsForShare(resourceId, user.getUserId(), resIds->{
+		    if(resIds.succeeded()){
+		        final Set<String> recipients = resIds.result();
+                recipients.add(recipient);
 
-		final List<String> recipients = new ArrayList<>();
-		recipients.add(recipient);
+                wordCrudService.retrieve(resourceId, event -> {
+                    String notificationName;
 
-        wordCrudService.retrieve(resourceId, new Handler<Either<String, JsonObject>>() {
-            @Override
-            public void handle(Either<String, JsonObject> event) {
+                    final JsonObject params = new JsonObject();
+                    JsonObject preview = null;
 
-                String notificationName;
+                    if (event.isRight()) {
+                        final JsonObject word = event.right().getValue();
+                        final JsonObject prev = NotificationUtils.htmlContentToPreview(word.getString("text"));
+                        preview = prev;
+                    } else {
+                        Renders.renderError(request);
+                    }
 
-                final JsonObject params = new JsonObject();
-                JsonObject preview = null;
+                    if (NotificationType.RESPONSE.equals(notificationType)
+                            || NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
+                        notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
+                        params.put("resourceUri", "/schoolbook#/report/" + resourceId);
+                    } else {
+                        notificationName = "acknowledge";
+                        params.put("resourceUri", "/schoolbook#/word/" + resourceId);
+                        // acknowledge notifcations are restricted as "INTERNAL", don't send push-notifs
+                        //params.put("pushNotif", new JsonObject().put("title", "pushnotif.schoolbook.acknowledge").put("body",
+                        //        user.getUsername() + " : " + wordTitle));
+                    }
 
-                if (event.isRight()) {
-                    final JsonObject word = event.right().getValue();
-                    final JsonObject prev = NotificationUtils.htmlContentToPreview(word.getString("text"));
-                    preview = prev;
-                } else {
-                    Renders.renderError(request);
-                }
+                    params.put("wordTitle", wordTitle);
+                    params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
+                    params.put("username", user.getUsername());
 
-                if (NotificationType.RESPONSE.equals(notificationType)
-                        || NotificationType.MODIFY_RESPONSE.equals(notificationType)) {
-                    notificationName = (NotificationType.RESPONSE.equals(notificationType)) ? "response" : "modifyResponse";
-                    params.put("resourceUri", "/schoolbook#/report/" + resourceId);
-                } else {
-                    notificationName = "acknowledge";
-                    params.put("resourceUri", "/schoolbook#/word/" + resourceId);
-                    // acknowledge notifcations are restricted as "INTERNAL", don't send push-notifs
-                    //params.put("pushNotif", new JsonObject().put("title", "pushnotif.schoolbook.acknowledge").put("body",
-                    //        user.getUsername() + " : " + wordTitle));
-                }
-
-                params.put("wordTitle", wordTitle);
-                params.put("uri", "/userbook/annuaire#" + user.getUserId() + "#" + user.getType());
-                params.put("username", user.getUsername());
-
-                RelationController.this.notification.notifyTimeline(
-                        request, "schoolbook." + notificationName,
-                        user, recipients,
-                        resourceId, null,
-                        params, false, notificationName == "acknowledge" ? preview : null
-                );
+                    RelationController.this.notification.notifyTimeline(
+                            request, "schoolbook." + notificationName,
+                            user, new ArrayList<>(recipients),
+                            resourceId, null,
+                            params, false, notificationName == "acknowledge" ? preview : null
+                    );
+                });
             }
         });
 	}

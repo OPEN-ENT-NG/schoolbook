@@ -9,6 +9,7 @@ import io.vertx.core.json.JsonArray;
 
 import org.entcore.common.http.BaseServer;
 import org.entcore.common.service.impl.SqlCrudService;
+import org.entcore.common.share.ShareService;
 import org.entcore.common.share.impl.SqlShareService;
 import org.entcore.common.sql.SqlConf;
 import org.entcore.common.sql.SqlConfs;
@@ -36,15 +37,18 @@ public class SchoolBook extends BaseServer {
 		SqlConf relationConf = SqlConfs.createConf(RelationController.class.getName());
 		relationConf.setSchema(SCHEMA);
 		relationConf.setTable(RESPONSE_TABLE);
-		
+
+		final ShareService shareService = new SqlShareService(getSchema(),WORD_SHARE_TABLE, eb, securedActions, null);
 		//schoolbook controller
 		SchoolBookController schoolBookController = new SchoolBookController(config.getInteger("paging-size", 10));
 		SqlCrudService schoolbookSqlCrudService = new SqlCrudService(getSchema(), WORD_TABLE, WORD_SHARE_TABLE, new JsonArray().add("*"), new JsonArray().add("*"), true);
 		schoolBookController.setCrudService(schoolbookSqlCrudService);
-		schoolBookController.setShareService(new SqlShareService(getSchema(),WORD_SHARE_TABLE, eb, securedActions, null));
+		schoolBookController.setShareService(shareService);
 		addController(schoolBookController);
-		
-		addController(new RelationController());
+
+		final RelationController relationController = new RelationController();
+		relationController.setShareService(shareService);
+		addController(relationController);
 		addController(new StudentController());
 
 	}
