@@ -53,7 +53,7 @@
 	"word.parameter.category.outing": "Sorties",
 	"word.parameter.category.canteen": "Cantine",
 	"word.parameter.category.leisure": "Loisirs",
-	"word.parameter.category.event": "Evénements",
+	"word.parameter.category.event": "Événements",
 	"word.parameter.category.last-minute": "Dernière minute",
 	"word.share.title": "Partager avec ...",
 	"word.resume.title": "Récapitulatif de votre mot",
@@ -73,7 +73,7 @@
 	"word.report.tite": "Suivi du mot :",
 	"word.report.read": "Lu : ",
 	"word.report.unread": "Non lu : ",
-	"word.report.replies.empty": "Aucun parent n’a répondu pour le moment.",
+	"word.report.replies.empty": "Aucun parent n'a répondu pour le moment.",
 	"word.filter.children": "Filtrer les mots par enfant",
 	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",
@@ -86,6 +86,6 @@
 	"schoolbook.word.resend": "Rappel de lecture",
 	"schoolbook.resend.success": "Un rappel de lecture a été envoyé aux responsables qui n'ont pas lu le mot",
 	"schoolbook.resend.failed": "Une erreur a empêché l'envoi du rappel de lecture",
-	"schoolbook.owner.noWord.shared": "Personne n'a partagé de mots avec vous pour le moment.",
+	"schoolbook.owner.noWord.shared": "Personne n'a partagé de mot avec vous pour le moment.",
 	"schoolbook.deletedUser": "Utilisateur supprimé"
 }
