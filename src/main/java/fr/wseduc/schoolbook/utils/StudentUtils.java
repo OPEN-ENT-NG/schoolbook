@@ -45,7 +45,7 @@ public final class StudentUtils {
 
 				addResultInacceptLanguage(visibleGroups, acceptLanguage, groups);
 
-				final String customVisibleManualGroup = "MATCH l-[:COMMUNIQUE*0..1]->(s:User {profiles : {profiles}}) RETURN distinct manualGroup.id as id, manualGroup.name as name, manualGroup.groupDisplayName as groupDisplayName, manualGroup.structureName as structureName";
+				final String customVisibleManualGroup = "MATCH manualGroup-[:COMMUNIQUE*0..1]->(s:User {profiles : {profiles}}) RETURN distinct manualGroup.id as id, manualGroup.name as name, manualGroup.groupDisplayName as groupDisplayName, manualGroup.structureName as structureName";
 				final JsonObject inProfileParam = new JsonObject().put("profiles", new JsonArray().add(profile));
 
 				findVisibleManualGroups(eb, request, customVisibleManualGroup, inProfileParam, new Handler<JsonArray>() {
