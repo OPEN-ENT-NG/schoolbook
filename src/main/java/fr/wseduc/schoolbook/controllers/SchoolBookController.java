@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.entcore.common.controller.ControllerHelper;
+import org.entcore.common.events.EventHelper;
 import org.entcore.common.events.EventStore;
 import org.entcore.common.events.EventStoreFactory;
 import org.entcore.common.http.filter.ResourceFilter;
@@ -65,15 +66,10 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 
 public class SchoolBookController extends ControllerHelper {
+	static final String RESOURCE_NAME = "word";
 
-	private EventStore eventStore;
-
-	private enum PagesEvent {
-		ACCESS
-	};
-
+	private EventHelper eventHelper;
 	private int pagingSize;
-
 	private final WordService wordService;
 	private final SqlCrudService crudService;
 	private AcknowledgeService acknowledgeService;
@@ -83,7 +79,8 @@ public class SchoolBookController extends ControllerHelper {
 			Map<String, fr.wseduc.webutils.security.SecuredAction> securedActions) {
 		super.init(vertx, config, rm, securedActions);
 		this.acknowledgeService = new AcknowledgeServiceImpl(vertx.eventBus());
-		eventStore = EventStoreFactory.getFactory().getEventStore(SchoolBook.class.getSimpleName());
+		final EventStore eventStore = EventStoreFactory.getFactory().getEventStore(SchoolBook.class.getSimpleName());
+		this.eventHelper = new EventHelper(eventStore);
 	}
 
 	public SchoolBookController(final int pagingSize) {
@@ -97,7 +94,7 @@ public class SchoolBookController extends ControllerHelper {
 	@SecuredAction("schoolbook.view")
 	public void view(HttpServerRequest request) {
 		renderView(request);
-		eventStore.createAndStoreEvent(PagesEvent.ACCESS.name(), request);
+		eventHelper.onAccess(request);
 	}
 
 	@Post("/list")
@@ -400,6 +397,7 @@ public class SchoolBookController extends ControllerHelper {
 											sendNotification(request, wordId, user, userIds, word.getString("title"), word.getString("text"));
 											Renders.created(request);
 										}
+										eventHelper.onCreateResource(request, RESOURCE_NAME);
 									}
 								});
 					} else {
