@@ -8,9 +8,6 @@
 				href="/userbook/annuaire#/[[report.word.ownerId]]">&nbsp;[[report.word.ownerName]]</a>
 		</em>
 	</div>
-
-	<hr>
-
 	<div class="twelve tabs heading-tabs">
 		<header class="horizontal-spacing-twice" ng-class="{selected: report.view === 'ack', twelve: !report.word.reply}">
 			<a href="" ng-click="report.view='ack'">
@@ -25,12 +22,10 @@
 	</div>
 
 	<div ng-if="report.view === 'ack'" class="tabs-content">
-		<hr>
-		<div class="flex-row align-start horizontal-spacing-twice vertical-spacing-twice">
-
+		<div class="flex-row align-start vertical-spacing-twice">
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.read</i18n>[[report.word.ackNumber]]/[[report.word.total]]</label>
-				<hr>
+				<hr style="padding: 6px">
 				<div class="row notification" ng-repeat="wordWithAck in report.userWords.all | filter: ackFilter(true)">
 					<article>
 						<div class="row">
@@ -40,7 +35,7 @@
 							<div class="content horizontal-spacing">
 								<p class="inline">
 									<a class="valid-color" href="/userbook/annuaire#/[[wordWithAck.ownerId]]">[[wordWithAck.ownerName]]</a>
-									<br><br>
+									<br>
 									<span><i18n>word.acknowledgment.users</i18n> <em ng-repeat="relative in wordWithAck.acknowledgments.all"> [[relative.parentName]]<label ng-if="!$last">, </label></em></span>
 								</p>
 							</div>
@@ -54,9 +49,8 @@
 			<section class="row horizontal-spacing-twice">
 				<label class="bottom-spacing-twice"><i18n>word.report.unread</i18n>[[report.word.total-report.word.ackNumber]]/[[report.word.total]]</label>
                 <authorize name="resendWord" resource="report.word">
-					<button class="right-magnet" ng-click="resendWord()" ng-disabled="resending"><i18n>schoolbook.word.resend</i18n></button>
+					<button class="right-magnet bottom-spacing-twice" ng-click="resendWord()" ng-disabled="resending"><i18n>schoolbook.word.resend</i18n></button>
 				</authorize>
-				<hr>
 				<div class="row notification" ng-repeat="wordWithOutAck in report.userWords.all | filter: ackFilter(false)">
 					<article>
 						<div class="row">
@@ -99,7 +93,7 @@
 							<i18n ng-if="!wordWithResp.ownerName">schoolbook.deletedUser</i18n>
 						</figure>
 
-						<div class="row notification bubble-right">
+						<div class="row notification bubble-right" style="width: 100%">
 							<article class="row" ng-repeat="response in wordWithResp.responses.all" >
 								<div class="row">
 									<div class="avatar">
@@ -109,7 +103,7 @@
 										<p class="inline">
 											<a ng-if="response.parentName" href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
 											<i18n ng-if="!response.parentName">schoolbook.deletedUser</i18n>
-											<br><br>
+											<br>
 											<span class="small-text">[[response.comment]]</span>
 										</p>
 									</div>
