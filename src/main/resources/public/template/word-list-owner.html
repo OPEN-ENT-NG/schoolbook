@@ -69,22 +69,26 @@
     <article class="bubble-right row">
         <section ng-if="!word.wordEditing">
 
-            <div ng-click="slidedWord($index)">
+			<div aria-live="polite">
+				<button class="word-slider row bottom-spacing-twice"
+						ng-class="{'slided': words.slidedIndex == $index}"
+						ng-click="slidedWord($index)"
+						aria-expanded="[[words.slidedIndex == $index]]"
+						aria-controls="word-text-id-[[$index]]">
+					<h2><i class="[[word.category]]"></i>[[word.title]]</h2>
+				</button>
+				<div slide="words.slidedIndex == $index" class="row">
+					<hr>
+					<div id="word-text-id-[[$index]]" bind-html="word.text"></div>
+					<hr>
+				</div>
+			</div>
 
-                <h2 class="bottom-spacing-twice"> <i class="[[word.category]]"></i>[[word.title]]</h2>
+			<div class="row centered-text" ng-click="slidedWord($index)">
+				<i class="dotsx3"></i>
+			</div>
 
-                <div slide="words.slidedIndex == $index" class="overflow-hd">
-                    <hr>
-                    <div bind-html="word.text"></div>
-                    <hr>
-                </div>
-
-                <div class="row centered-text">
-                    <i class="dotsx3"></i>
-                </div>
-            </div>
-
-            <div class="row content-block">
+					<div class="row content-block">
                 <div class="cell">
                   <span class="small-text">
                      <i class="eye"></i> <b>[[word.ackNumber]]/[[word.total]]</b> <i18n>word.read</i18n>

@@ -114,6 +114,19 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 				element.slided = true;
 		};
 
+		$scope.getRepliesForWordNum = function( idx ){
+			if( $scope.words.length() > idx
+				  && ! $scope.words.all[idx].responses.isEmpty() ) {
+				return $scope.words.all[idx].responses.all.map( 
+					(reply, num) => { return "word-reply-id-"+ idx +"-"+ num }
+				).reduce(
+					(accum, rep) => { return ""+accum+rep+" " }
+				);
+			} else {
+				return '';
+			}
+		}
+
 		$scope.initNewWord = function () {
 			$scope.visibleGroupUser = new VisibleGroupUser();
 			$scope.newWord = new NewWord();

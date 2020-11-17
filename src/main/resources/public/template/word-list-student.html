@@ -29,23 +29,33 @@
     <article class="bubble-right row">
 		<section>
 
-			<div ng-click="slidedWord($index)">
-				<h2 class="bottom-spacing-twice"><i class="[[word.category]]"></i>[[word.title]]</h2>
-
-				<div slide="words.slidedIndex == $index" class="overflow-hd">
+			<div aria-live="polite">
+				<button class="word-slider row bottom-spacing-twice"
+						ng-class="{'slided': words.slidedIndex == $index}"
+						ng-click="slidedWord($index)"
+						aria-expanded="[[words.slidedIndex == $index]]"
+						aria-controls="word-text-id-[[$index]]">
+					<h2><i class="[[word.category]]"></i>[[word.title]]</h2>
+				</button>
+				<div slide="words.slidedIndex == $index" class="row">
 					<hr>
-					<div bind-html="word.text"></div>
+					<div id="word-text-id-[[$index]]" bind-html="word.text"></div>
 					<hr>
 				</div>
+			</div>
 
-				<div class="row centered-text">
-					<i class="dotsx3"></i>
-				</div>
+			<div class="row centered-text" ng-click="slidedWord($index)">
+				<i class="dotsx3"></i>
 			</div>
 
 			<div class="cell top-spacing-twice" ng-if="word.reply">
 				<label ng-click="openCloseContent(word.responses)" ng-class="{slided: !word.responses.isEmpty() && word.responses.slided}">
-					<a href="#" ng-class="{ 'disabled': word.responses.isEmpty() }"> <i class="arrow" ng-if="!word.responses.isEmpty()"></i> <i18n>word.replies</i18n> ([[word.responses.length()]])</a>
+					<a href="#" ng-class="{ 'disabled': word.responses.isEmpty() }"
+							aria-disabled="[[word.responses.isEmpty()]]" 
+							aria-expanded="[[!word.responses.isEmpty() && word.responses.slided]]"
+							aria-owns="[[getRepliesForWordNum($index)]]">
+						<i class="arrow" ng-if="!word.responses.isEmpty()"></i> <i18n>word.replies</i18n> ([[word.responses.length()]])
+					</a>
 				</label>
 			</div>
 
@@ -80,7 +90,7 @@
 							<p class="inline">
 								<a href="/userbook/annuaire#/[[response.owner]]">[[response.parentName]]</a>
 								<br><br>
-								<span class="small-text">[[response.comment]]</span>
+								<span id="word-reply-id-[[$parent.$index]]-[[$index]]" class="small-text">[[response.comment]]</span>
 							</p>
 						</div>
 					</div>
