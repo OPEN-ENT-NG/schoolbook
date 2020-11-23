@@ -39,6 +39,10 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			})
 		}
 
+		$scope.canInitNewWord = function() {
+			return model.me.type!="PERSRELELEVE" && model.me.type!="ELEVE" && template.contains('userView', 'word-list-owner');
+		}
+
 		$scope.loadTemplate = function (selectedWordId) {
 			if (selectedWordId) {
 				$scope.words.one("change", () => {
