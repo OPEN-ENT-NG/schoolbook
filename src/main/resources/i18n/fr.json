@@ -77,7 +77,7 @@
 	"word.filter.children": "Filtrer les mots par enfant",
 	"word.date" : "Le ",
 	"word.print.title": "Nombre de coupons à imprimer :",
-	"tuto.recipient": "Le message sera transmis aux responsables des élèves choisis en destinataires. <br/> Ces élèves auront un droit de lecture sur le mot. <br/> Lors de l'ajout d'un groupe manuel, seuls les élèves sont sélectionnés.",
+	"tuto.recipient": "Les destinataires seront les élèves ou les groupes d’élèves uniquement. Le mot sera automatiquement envoyé aux responsables des élèves sélectionnés. <br/> Les élèves auront un droit de lecture sur le mot.",
 	"tuto.correct.word": "Les destinataires ne seront pas notifiés des corrections apportées au mot",
 	"schoolbook.words.all": "Tous les mots",
 	"schoolbook.words.mine": "Mes mots créés",
