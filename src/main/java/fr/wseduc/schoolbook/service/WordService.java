@@ -16,5 +16,6 @@ public interface WordService {
 			final Handler<Either<String, JsonArray>> handler);
 
 	void wordReport(String wordId, final Handler<Either<String, JsonObject>> handler);
+	void wordReportByUser(final UserInfos user, String wordId, final Handler<Either<String, JsonObject>> handler);
 
 }

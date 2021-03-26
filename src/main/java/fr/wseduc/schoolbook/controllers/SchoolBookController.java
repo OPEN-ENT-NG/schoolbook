@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import fr.wseduc.schoolbook.filters.ShareAndOwnerAndRecipientFilter;
 import org.entcore.common.controller.ControllerHelper;
 import org.entcore.common.events.EventHelper;
 import org.entcore.common.events.EventStore;
@@ -152,7 +153,7 @@ public class SchoolBookController extends ControllerHelper {
 	@Get("/report/:id")
 	@ApiDoc("Get report for ack and responses of a word")
 	@SecuredAction(value = "schoolbook.read", type = ActionType.RESOURCE)
-	@ResourceFilter(ShareAndOwner.class)
+	@ResourceFilter(ShareAndOwnerAndRecipientFilter.class)
 	public void wordReport(final HttpServerRequest request) {
 		final String wordId = request.params().get("id");
 
@@ -160,7 +161,7 @@ public class SchoolBookController extends ControllerHelper {
 			@Override
 			public void handle(final UserInfos user) {
 				if (user != null) {
-					wordService.wordReport(wordId, DefaultResponseHandler.defaultResponseHandler(request));
+					wordService.wordReportByUser(user, wordId, DefaultResponseHandler.defaultResponseHandler(request));
 				} else {
 					log.debug("User not found in session.");
 					unauthorized(request);

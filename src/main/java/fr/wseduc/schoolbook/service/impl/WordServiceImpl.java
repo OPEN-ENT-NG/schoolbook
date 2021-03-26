@@ -1,8 +1,10 @@
 package fr.wseduc.schoolbook.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
+import io.vertx.core.eventbus.Message;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
@@ -151,11 +153,14 @@ public class WordServiceImpl implements WordService {
 		final int offset = page * pagingSize;
 
 		final String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, wuo.id as owner, "
-				+ "wuo.user_name as owner_name, r.responses, a.acknowledgments " + "FROM " + schema + "word AS w "
-				+ " INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " + " INNER JOIN " + schema
-				+ "users AS wuo ON wuo.id = w.owner " + " LEFT JOIN LATERAL (" + queryLateralJoinResponse()
-				+ ") r ON true " + " LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true "
-				+ " WHERE wur.user_id = ? " + " ORDER BY sending_date DESC" + " LIMIT ? OFFSET ?";
+				+ "wuo.user_name as owner_name, r.responses, a.acknowledgments "
+				+ "FROM " + schema + "word AS w "
+				+ " INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id "
+				+ " INNER JOIN " + schema + "users AS wuo ON wuo.id = w.owner "
+				+ " LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true "
+				+ " LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true "
+				+ " WHERE wur.user_id = ? "
+				+ " ORDER BY sending_date DESC" + " LIMIT ? OFFSET ?";
 
 		final JsonArray values = new JsonArray();
 		values.add(studentId).add(pagingSize).add(offset);
@@ -166,11 +171,13 @@ public class WordServiceImpl implements WordService {
 	@Override
 	public void wordReport(final String wordId, final Handler<Either<String, JsonObject>> handler) {
 		final String query = "SELECT u.id as owner, u.user_name as owner_name, r.responses, a.acknowledgments "
-				+ "FROM " + schema + "word AS w " + " INNER JOIN " + schema
-				+ "word_user_recipient AS wur ON wur.word_id=w.id " + " INNER JOIN " + schema
-				+ "users AS u ON u.id = wur.user_id " + " LEFT JOIN LATERAL (" + queryLateralJoinResponse()
-				+ ") r ON true " + " LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true " + " WHERE w.id = ? "
-				+ "ORDER BY u.user_name ";
+				+ "FROM " + schema + "word AS w "
+				+ " INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id "
+				+ " INNER JOIN " + schema + "users AS u ON u.id = wur.user_id "
+				+ " LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true "
+				+ " LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true "
+				+ " WHERE w.id = ? "
+				+ " ORDER BY u.user_name ";
 
 		final JsonArray values = new JsonArray();
 		values.add(Sql.parseId(wordId));
@@ -208,6 +215,42 @@ public class WordServiceImpl implements WordService {
 		}, "responses", "acknowledgments"));
 	}
 
+	@Override
+	public void wordReportByUser(final UserInfos user, String wordId, final Handler<Either<String, JsonObject>> handler) {
+		List<String> groupsAndUserIds = new ArrayList<>();
+		groupsAndUserIds.add(user.getUserId());
+		if (user.getGroupsIds() != null) {
+			groupsAndUserIds.addAll(user.getGroupsIds());
+		}
+
+		List<String> recipients = new ArrayList<>();
+		recipients.add(user.getUserId());
+		if (user.getChildrenIds() != null) recipients.addAll(user.getChildrenIds());
+
+		final String query =
+			"SELECT u.id as owner, u.user_name as owner_name, r.responses, a.acknowledgments " +
+				" FROM " + schema + "word AS w " +
+				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
+				" INNER JOIN " + schema + "users AS u ON u.id = wur.user_id " +
+				" LEFT JOIN " + schema + "word_shares AS ws ON w.id = ws.resource_id" +
+				" LEFT JOIN LATERAL (" + queryLateralJoinResponse() + ") r ON true " +
+				" LEFT JOIN LATERAL (" + queryLateralJoinAck() + ") a ON true " +
+				" WHERE w.id = ? " +
+					" AND (ws.member_id IN " + Sql.listPrepared(groupsAndUserIds.toArray()) +
+						" OR w.owner = ?" +
+						" OR wur.user_id IN" + Sql.listPrepared(recipients.toArray()) +
+					")" +
+				" ORDER BY u.user_name ";
+
+		final JsonArray values = new JsonArray()
+		.add(Sql.parseId(wordId))
+		.addAll(new fr.wseduc.webutils.collections.JsonArray(groupsAndUserIds))
+		.add(user.getUserId())
+		.addAll(new fr.wseduc.webutils.collections.JsonArray(recipients));
+
+		sql.prepared(query, values, getReportHandler(wordId, handler));
+	}
+
 	private String queryLateralJoinResponse() {
 		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT res.id, res.owner, res.comment, res.modified, rup.user_name as parent_name) r)))) AS responses "
 				+ " FROM " + schema + "response  AS res  INNER JOIN " + schema + "users AS rup ON rup.id = res.owner "
@@ -218,6 +261,40 @@ public class WordServiceImpl implements WordService {
 		return "SELECT array_to_json(array_agg(((SELECT a FROM (SELECT ack.id, ack.owner, aup.user_name as parent_name) a)))) AS acknowledgments "
 				+ " FROM " + schema + "acknowledgment AS ack INNER JOIN " + schema
 				+ "users AS aup ON aup.id = ack.owner " + " WHERE ack.word_id = w.id AND ack.student_id = wur.user_id";
+	}
+
+	private final Handler<Message<JsonObject>> getReportHandler (String wordId, final Handler<Either<String, JsonObject>> handler){
+		return SqlResult.validResultHandler(new Handler<Either<String, JsonArray>>() {
+			@Override
+			public void handle(Either<String, JsonArray> event) {
+				if (event.isRight()) {
+					final JsonArray report = event.right().getValue();
+					final String wordQuery = getWordSelect() + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
+
+					sql.prepared(wordQuery, new JsonArray().add(Sql.parseId(wordId)),
+							SqlResult.parseSharedUnique(new Handler<Either<String, JsonObject>>() {
+								@Override
+								public void handle(Either<String, JsonObject> event) {
+									if (event.isRight()) {
+										final JsonObject word = event.right().getValue();
+
+										final JsonObject result = new JsonObject();
+										result.put("word", word);
+										result.put("report", report);
+
+										handler.handle(new Either.Right<String, JsonObject>(result));
+
+									} else {
+										handler.handle(event.left());
+									}
+
+								}
+							}));
+				} else {
+					handler.handle(new Either.Left<String, JsonObject>(event.left().getValue()));
+				}
+			}
+		}, "responses", "acknowledgments");
 	}
 
 }
