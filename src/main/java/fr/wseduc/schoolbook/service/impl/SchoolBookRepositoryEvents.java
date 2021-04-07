@@ -168,7 +168,9 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 		for(int i = groups.size(); i-- > 0;)
 		{
 			if(groups.hasNull(i))
-			groups.remove(i);
+				groups.remove(i);
+			else if (groups.getJsonObject(i) != null && groups.getJsonObject(i).getString("group") == null)
+				groups.remove(i);
         }
 
     	if(groups.size() > 0) {
@@ -208,6 +210,8 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 		{
 			if(users.hasNull(i))
 				users.remove(i);
+            else if (users.getJsonObject(i) != null && users.getJsonObject(i).getString("id") == null)
+                users.remove(i);
 		}
         if(users.size() == 0)
         {
