@@ -228,7 +228,8 @@ public class WordServiceImpl implements WordService {
 		if (user.getChildrenIds() != null) recipients.addAll(user.getChildrenIds());
 
 		final String query =
-			"SELECT u.id as owner, u.user_name as owner_name, r.responses, a.acknowledgments " +
+			"SELECT DISTINCT ON (u.id, u.user_name) " +
+				" u.id as owner, u.user_name as owner_name, r.responses, a.acknowledgments " +
 				" FROM " + schema + "word AS w " +
 				" INNER JOIN " + schema + "word_user_recipient AS wur ON wur.word_id=w.id " +
 				" INNER JOIN " + schema + "users AS u ON u.id = wur.user_id " +
