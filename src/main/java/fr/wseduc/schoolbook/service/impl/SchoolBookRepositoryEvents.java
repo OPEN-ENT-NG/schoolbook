@@ -30,16 +30,16 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
     private static final Logger log = LoggerFactory.getLogger(SchoolBookRepositoryEvents.class);
 
     @Override
-    public void exportResources(JsonArray resourcesIds, String exportId, String userId, JsonArray groups, String exportPath,
-                                String locale, String host, Handler<Boolean> handler) {
+    public void exportResources(JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId,
+                                JsonArray groups, String exportPath, String locale, String host, Handler<Boolean> handler) {
             UserUtils.getSessionByUserId(vertx.eventBus(), userId, session -> {
                 JsonArray childrenIds = new JsonArray(UserUtils.sessionToUserInfos(session).getChildrenIds());
-                exportResources(resourcesIds, exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
+                exportResources(resourcesIds, exportDocuments, exportSharedResources, exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
             });
     }
 
-    private void exportResources(JsonArray resourcesIds, String exportId, String userId, JsonArray childrenIds, JsonArray groups, String exportPath,
-                                String locale, String host, Handler<Boolean> handler) {
+    private void exportResources(JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId,
+                                JsonArray childrenIds, JsonArray groups, String exportPath, String locale, String host, Handler<Boolean> handler) {
 
         final HashMap<String,JsonArray> queries = new HashMap<String, JsonArray>();
 
@@ -67,6 +67,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
                 "SELECT DISTINCT word.* " +
                         "FROM " + wordTable + " " +
                         "LEFT JOIN " + word_sharesTable + " wordS ON word.id = wordS.resource_id " +
+						(exportSharedResources == true ? "" : "AND 0 = 1 ") +
                         "LEFT JOIN " + membersTable + " mem ON wordS.member_id = mem.id " +
                         "LEFT JOIN " + word_user_recipientTable + " wordUR ON word.id = wordUR.word_id " +
                         "WHERE " +
@@ -90,7 +91,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
             @Override
             public void handle(String path) {
                 if (path != null) {
-                    exportTables(queries, new JsonArray(), null, path, exported, handler);
+                    exportTables(queries, new JsonArray(), null, exportDocuments, path, exported, handler);
                 }
                 else {
                     handler.handle(exported.get());
