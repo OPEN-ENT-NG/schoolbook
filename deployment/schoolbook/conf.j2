@@ -1,0 +1,32 @@
+{
+    "name": "{{ schoolbookVersion }}",
+    "config": {
+        "main": "fr.wseduc.schoolbook.SchoolBook",
+        "port": 8106,
+        {% if csrfToken %}"csrf-token": true,{% endif %}
+        "app-name": "Schoolbook",
+        "app-address": "/schoolbook",
+        "app-icon": "schoolbook",
+        "app-type" : "END_USER",
+        "host": "https://{{ host }}",
+        "ssl": true,
+        {% if overrideTheme %} "override-theme": {{ override1d }}, {% endif %}
+        "auto-redeploy": false,
+        "userbook-host": "https://{{ host }}",
+        "integration-mode": "HTTP",
+        "app-registry.port": 8012,
+        "mode": "prod",
+        "sql": true,
+        "entcore.port": 8009,
+        "publicConf": {
+            "xiti": {
+                "ID_SERVICE": {
+                    "default": 5
+                },
+                "LIBELLE_SERVICE": {
+                    "default": "CAHIER_LIAISON"
+                }
+            }
+        }
+    }
+}
