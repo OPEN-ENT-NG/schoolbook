@@ -19,6 +19,7 @@ import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.logging.Logger;
 import io.vertx.core.logging.LoggerFactory;
+import org.entcore.common.utils.StringUtils;
 
 public class WordServiceImpl implements WordService {
 	private final Sql sql;
@@ -110,7 +111,7 @@ public class WordServiceImpl implements WordService {
 			groupsAndUserIds.addAll(user.getGroupsIds());
 		}
 		//
-		String query = getWordSelect();
+		String query = getWordSelect(true);
 		final JsonArray values = new JsonArray();
 		switch (filters.getFilter()) {
 		case Any:
@@ -128,23 +129,44 @@ public class WordServiceImpl implements WordService {
 			groupsAndUserIds.forEach(id -> values.add(id));
 			break;
 		}
-		query += " GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ORDER BY w.sending_date DESC LIMIT ? OFFSET ?";
+		query += " GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks,r.recipients::jsonb ORDER BY w.sending_date DESC LIMIT ? OFFSET ?";
 		values.add(filters.getPageSize()).add(offset);
 
-		sql.prepared(query, values, SqlResult.parseShared(handler));
+		sql.prepared(query, values, SqlResult.parseShared(result -> {
+			if (result.isRight()) {
+				result.right().getValue().stream().forEach(elem -> {
+					final JsonObject jo = (JsonObject) elem;
+					if (StringUtils.isEmpty(jo.getString("recipients"))) {
+						jo.put("recipients", new JsonArray());
+					} else {
+						jo.put("recipients", new JsonArray(jo.getString("recipients")));
+					}
+				});
+			}
+			handler.handle(result);
+		}));
 	}
 
-	private String getWordSelect() {
+	private String getWordSelect(boolean includeRecipients) {
 		String query = "SELECT w.id, w.title, w.text, w.sending_date, w.reply, w.category, w.owner as owner_id, us.user_name as owner_name, "
 				+ " wur.total, wur.responses AS resp_number, wur.acks  AS ack_number, "//
 				+ " json_agg(row_to_json(row(ws.member_id, ws.action)::" + schema + "share_tuple)) as shared, " //
 				+ " array_to_json(array_agg(m_group.group_id)) as groups" //
+				+ (includeRecipients ? " , r.recipients::jsonb AS recipients" : "")
 				+ " FROM " + schema + "word AS w " //
 				+ " INNER JOIN schoolbook.word_stats AS wur ON wur.word_id=w.id " //
+				+ (includeRecipients ? (" LEFT JOIN LATERAL (" + queryLateralJoinRecipients() + ") r ON true") : "")
 				+ " LEFT JOIN " + schema + "users AS us ON w.owner = us.id "//
 				+ " LEFT JOIN " + schema + "word_shares as ws ON w.id=ws.resource_id "//
 				+ " LEFT JOIN " + schema + "members as m_group ON ws.member_id=m_group.group_id AND m_group.group_id IS NOT NULL ";
 		return query;
+	}
+
+	private String queryLateralJoinRecipients() {
+		return "SELECT array_to_json(array_agg(((SELECT r FROM (SELECT rup.id AS user_id, rup.user_name AS display_name) r)))) AS recipients "
+				+ " FROM " + schema + "word_user_recipient AS wure"
+				+ " LEFT JOIN " + schema + "users AS rup ON rup.id = wure.user_id "
+				+ " WHERE wure.word_id = w.id";
 	}
 
 	@Override
@@ -187,7 +209,7 @@ public class WordServiceImpl implements WordService {
 			public void handle(Either<String, JsonArray> event) {
 				if (event.isRight()) {
 					final JsonArray report = event.right().getValue();
-					final String wordQuery = getWordSelect() + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
+					final String wordQuery = getWordSelect(false) + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
 
 					sql.prepared(wordQuery, new JsonArray().add(Sql.parseId(wordId)),
 							SqlResult.parseSharedUnique(new Handler<Either<String, JsonObject>>() {
@@ -270,7 +292,7 @@ public class WordServiceImpl implements WordService {
 			public void handle(Either<String, JsonArray> event) {
 				if (event.isRight()) {
 					final JsonArray report = event.right().getValue();
-					final String wordQuery = getWordSelect() + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
+					final String wordQuery = getWordSelect(false) + " WHERE w.id = ? GROUP BY w.id, us.user_name,wur.total,wur.responses,wur.acks ";
 
 					sql.prepared(wordQuery, new JsonArray().add(Sql.parseId(wordId)),
 							SqlResult.parseSharedUnique(new Handler<Either<String, JsonObject>>() {
