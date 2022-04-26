@@ -18,4 +18,6 @@ public interface WordService {
 	void wordReport(String wordId, final Handler<Either<String, JsonObject>> handler);
 	void wordReportByUser(final UserInfos user, String wordId, final Handler<Either<String, JsonObject>> handler);
 
+	void countUnreadByRecipient(final String userId, final String studentId, final Handler<Either<String, JsonObject>> handler);
+
 }

@@ -150,6 +150,22 @@ public class SchoolBookController extends ControllerHelper {
 		});
 	}
 
+	@Get("/count/:studentId")
+	@ApiDoc("Get list of word of student")
+	@SecuredAction(value = "", type = ActionType.RESOURCE)
+	@ResourceFilter(StudentVisibilityFilter.class)
+	public void countUnreadByRecipient(final HttpServerRequest request) {
+		final String studentId = request.params().get("studentId");
+		UserUtils.getUserInfos(eb, request, user -> {
+			if (user != null) {
+				wordService.countUnreadByRecipient(user.getUserId(), studentId, DefaultResponseHandler.defaultResponseHandler(request));
+			} else {
+				log.debug("User not found in session.");
+				unauthorized(request);
+			}
+		});
+	}
+
 	@Get("/report/:id")
 	@ApiDoc("Get report for ack and responses of a word")
 	@SecuredAction(value = "schoolbook.read", type = ActionType.RESOURCE)

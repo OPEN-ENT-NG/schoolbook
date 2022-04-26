@@ -320,4 +320,18 @@ public class WordServiceImpl implements WordService {
 		}, "responses", "acknowledgments");
 	}
 
+	@Override
+	public void countUnreadByRecipient(final String userId, final String studentId, final Handler<Either<String, JsonObject>> handler) {
+
+		final String query = "SELECT COUNT(DISTINCT w.id) as unread_words FROM schoolbook.word AS w " +
+				"LEFT JOIN schoolbook.word_user_recipient AS wur ON wur.word_id = w.id " +
+				"WHERE wur.user_id = ? " +
+				"AND NOT EXISTS (SELECT id FROM schoolbook.acknowledgment AS ack WHERE ack.word_id = w.id AND ack.owner = ?)";
+
+		final JsonArray values = new JsonArray();
+		values.add(studentId).add(userId);
+
+		sql.prepared(query, values, SqlResult.validUniqueResultHandler(handler));
+	}
+
 }
