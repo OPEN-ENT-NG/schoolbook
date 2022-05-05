@@ -24,7 +24,7 @@ export let printController = ng.controller('PrintController', [
 			}
 		})
 		$scope.formatDate = function (date) {
-			return moment.utc(date).local().format('DD-MM-YYYY');
+			return moment(date).local().format('DD-MM-YYYY');
 		};
 	}
 	]);

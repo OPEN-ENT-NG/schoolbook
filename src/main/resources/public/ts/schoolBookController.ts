@@ -214,13 +214,13 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 		};
 
 		$scope.formatDate = function (date) {
-			return moment.utc(date).local().format('dddd LL');
+			return moment(date).local().format('dddd LL');
 		};
 		$scope.formatDateL = function (date) {
-			return moment.utc(date).local().format('L');
+			return moment(date).local().format('L');
 		};
 		$scope.formatDateDD = function (date) {
-			return moment.utc(date).local().format('DD');
+			return moment(date).local().format('DD');
 		};
 	}
 ]);

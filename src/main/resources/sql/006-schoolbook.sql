@@ -1,0 +1,28 @@
+UPDATE schoolbook.word SET
+sending_date = sending_date AT TIME ZONE 'UTC';
+
+ALTER TABLE schoolbook.word
+ALTER COLUMN sending_date TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN sending_date SET DEFAULT NOW(),
+ALTER COLUMN created TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN modified TYPE TIMESTAMP WITH TIME ZONE;
+
+UPDATE schoolbook.acknowledgment SET
+created = created AT TIME ZONE 'UTC',
+modified = modified AT TIME ZONE 'UTC';
+
+ALTER TABLE schoolbook.acknowledgment
+ALTER COLUMN created TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN created SET DEFAULT NOW(),
+ALTER COLUMN modified TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN modified SET DEFAULT NOW();
+
+UPDATE schoolbook.response SET
+created = created AT TIME ZONE 'UTC',
+modified = modified AT TIME ZONE 'UTC';
+
+ALTER TABLE schoolbook.response
+ALTER COLUMN created TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN created SET DEFAULT NOW(),
+ALTER COLUMN modified TYPE TIMESTAMP WITH TIME ZONE,
+ALTER COLUMN modified SET DEFAULT NOW();

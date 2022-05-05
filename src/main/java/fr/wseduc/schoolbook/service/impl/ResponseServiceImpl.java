@@ -89,7 +89,7 @@ public class ResponseServiceImpl implements ResponseService{
                        final Handler<Either<String, JsonObject>> handler) {
 
         final String query =
-                "UPDATE " + schema + "response SET comment = ?, modified = timezone('utc'::text, now()) WHERE id = ?";
+                "UPDATE " + schema + "response SET comment = ?, modified = now() WHERE id = ?";
 
         sql.prepared(query, new JsonArray().add(text).add(parseId(id)), validRowsResultHandler(handler));
     }
