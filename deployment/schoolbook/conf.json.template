@@ -1,5 +1,5 @@
     {
-      "name": "fr.wseduc~schoolbook~1.12.13",
+      "name": "fr.wseduc~schoolbook~1.12.14",
       "config": {
         "main" : "fr.wseduc.schoolbook.SchoolBook",
         "port" : 8106,
