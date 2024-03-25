@@ -175,7 +175,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
         }
 
     	if(groups.size() > 0) {
-			final JsonArray gIds = new fr.wseduc.webutils.collections.JsonArray();
+			final JsonArray gIds = new JsonArray();
 			for (Object o : groups) {
 				if (!(o instanceof JsonObject)) continue;
 				final JsonObject j = (JsonObject) o;
@@ -243,7 +243,7 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 				 " ) a" +
 				 " WHERE schoolbook.word.id = a.id" +
 				 " AND a.managers = 0"
-			  	  , new fr.wseduc.webutils.collections.JsonArray().add(SchoolBook.MANAGE_RIGHT_ACTION));
+			  	  , new JsonArray().add(SchoolBook.MANAGE_RIGHT_ACTION));
 
         Sql.getInstance().transaction(builder.build(), SqlResult.validRowsResultHandler(new Handler<Either<String, JsonObject>>() {
             @Override

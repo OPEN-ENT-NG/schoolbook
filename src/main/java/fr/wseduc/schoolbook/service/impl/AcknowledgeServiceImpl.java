@@ -15,6 +15,7 @@ import fr.wseduc.schoolbook.utils.StudentUtils;
 import fr.wseduc.webutils.Either;
 import io.vertx.core.Future;
 import io.vertx.core.Handler;
+import io.vertx.core.Promise;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -49,7 +50,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 	}
 
 	private Future<List<String>> getStudentIdsNotAknowledged(String wordId) {
-		Future<List<String>> futureAll = Future.future();
+		Promise<List<String>> futureAll = Promise.promise();
 		String subQuery = String.format("SELECT student_id FROM %sacknowledgment WHERE word_id=?", schema);
 		String query = String.format(//
 				"SELECT user_id FROM %sword_user_recipient wur WHERE wur.user_id NOT IN (%s) AND wur.word_id= ?",
@@ -70,7 +71,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 				futureAll.fail(res.left().getValue());
 			}
 		}));
-		return futureAll;
+		return futureAll.future();
 	}
 
 	@Override
@@ -78,7 +79,7 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 			final Handler<Either<String, List<String>>> handler) {
 		Future<List<String>> futureStudents = this.getStudentIdsNotAknowledged(wordId);
 		futureStudents.compose(students -> {
-			Future<List<String>> future = Future.future();
+			Promise<List<String>> future = Promise.promise();
 			List<String> all = new ArrayList<>(students);
 			StudentUtils.findRelative(eb, user.getUserId(), new JsonArray(students), relatives -> {
 				if (relatives != null) {
@@ -89,8 +90,8 @@ public class AcknowledgeServiceImpl implements AcknowledgeService {
 				}
 				future.complete(all);
 			});
-			return future;
-		}).setHandler(res -> {
+			return future.future();
+		}).onComplete(res -> {
 			if (res.succeeded()) {
 				handler.handle(new Either.Right<String, List<String>>(res.result()));
 			} else {

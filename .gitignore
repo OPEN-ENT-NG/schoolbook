@@ -38,3 +38,5 @@ rev-manifest.json
 .history/
 gradle/
 gradlew*
+.env
+dependency-reduced-pom.xml

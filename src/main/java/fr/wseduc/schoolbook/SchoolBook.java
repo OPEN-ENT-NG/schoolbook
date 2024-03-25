@@ -1,5 +1,6 @@
 package fr.wseduc.schoolbook;
 
+import io.vertx.core.Promise;
 import fr.wseduc.schoolbook.controllers.RelationController;
 import fr.wseduc.schoolbook.controllers.SchoolBookController;
 import fr.wseduc.schoolbook.controllers.StudentController;
@@ -22,8 +23,8 @@ public class SchoolBook extends BaseServer {
 	public final static String MANAGE_RIGHT_ACTION = "fr-wseduc-schoolbook-controllers-SchoolBookController|deleteWord";
 
 	@Override
-	public void start() throws Exception {
-		super.start();
+	public void start(Promise<Void> startPromise) throws Exception {
+		super.start(startPromise);
 		final EventBus eb = getEventBus(vertx);
 
 		setRepositoryEvents(new SchoolBookRepositoryEvents(vertx));
@@ -50,7 +51,7 @@ public class SchoolBook extends BaseServer {
 		relationController.setShareService(shareService);
 		addController(relationController);
 		addController(new StudentController());
-
+		startPromise.tryComplete();
 	}
 
 }

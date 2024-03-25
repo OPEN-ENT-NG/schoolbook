@@ -55,10 +55,10 @@ public class ShareAndOwnerAndRecipientFilter implements ResourcesProvider {
 						" OR w.owner = ?" +
 						" OR wur.user_id IN" + Sql.listPrepared(recipients.toArray()) +
 					") AND w.id = ? ";
-			JsonArray values = new fr.wseduc.webutils.collections.JsonArray(groupsAndUserIds)
+			JsonArray values = new JsonArray(groupsAndUserIds)
 					.add(sharedMethod)
 					.add(user.getUserId())
-					.addAll(new fr.wseduc.webutils.collections.JsonArray(recipients))
+					.addAll(new JsonArray(recipients))
 					.add(Sql.parseId(word_id));
 			Sql.getInstance().prepared(query, values, new Handler<Message<JsonObject>>() {
 				@Override

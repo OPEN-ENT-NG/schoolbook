@@ -267,9 +267,9 @@ public class WordServiceImpl implements WordService {
 
 		final JsonArray values = new JsonArray()
 		.add(Sql.parseId(wordId))
-		.addAll(new fr.wseduc.webutils.collections.JsonArray(groupsAndUserIds))
+		.addAll(new JsonArray(groupsAndUserIds))
 		.add(user.getUserId())
-		.addAll(new fr.wseduc.webutils.collections.JsonArray(recipients));
+		.addAll(new JsonArray(recipients));
 
 		sql.prepared(query, values, getReportHandler(wordId, handler));
 	}
