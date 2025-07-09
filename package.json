@@ -37,6 +37,6 @@
   "homepage": "http://code.web-education.net/ong/school-book",
   "packageManager": "yarn@1.22.19",
   "engines": {
-    "node": "16 || 18"
+    "node": "16 || 18 || 22"
   }
 }
