@@ -213,14 +213,23 @@ export let schoolBookController = ng.controller('SchoolBookController', [
 			template.open('userView', 'word-list-owner');
 		};
 
+        $scope.normalizeDateToUtc = function(date: string) {
+            if(date.lastIndexOf('+') !== -1 || date.toLowerCase().lastIndexOf('z') !== -1) {
+                return date;
+            }
+            return date + 'Z';
+        };
+
 		$scope.formatDate = function (date) {
-			return moment(date).local().format('dddd LL');
+			return moment($scope.normalizeDateToUtc(date)).local().format('dddd LL');
 		};
+
 		$scope.formatDateL = function (date) {
-			return moment(date).local().format('L');
+			return moment($scope.normalizeDateToUtc(date)).local().format('L');
 		};
+
 		$scope.formatDateDD = function (date) {
-			return moment(date).local().format('DD');
+			return moment($scope.normalizeDateToUtc(date)).local().format('DD');
 		};
 	}
 ]);

@@ -23,8 +23,16 @@ export let printController = ng.controller('PrintController', [
 				})
 			}
 		})
+
+        $scope.normalizeDateToUtc = function(date: string) {
+            if(date.lastIndexOf('+') !== -1 || date.toLowerCase().lastIndexOf('z') !== -1) {
+                return date;
+            }
+            return date + 'Z';
+        };
+
 		$scope.formatDate = function (date) {
-			return moment(date).local().format('DD-MM-YYYY');
+			return moment($scope.normalizeDateToUtc(date)).local().format('DD-MM-YYYY');
 		};
 	}
 	]);
