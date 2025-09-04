@@ -1,5 +1,6 @@
 package fr.wseduc.schoolbook;
 
+import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import fr.wseduc.schoolbook.controllers.RelationController;
 import fr.wseduc.schoolbook.controllers.SchoolBookController;
@@ -24,7 +25,13 @@ public class SchoolBook extends BaseServer {
 
 	@Override
 	public void start(Promise<Void> startPromise) throws Exception {
-		super.start(startPromise);
+		final Promise<Void> promise = Promise.promise();
+		super.start(promise);
+
+		promise.future().compose(init -> initSchoolBook()).onComplete(startPromise);
+	}
+
+	public Future<Void> initSchoolBook() {
 		final EventBus eb = getEventBus(vertx);
 
 		setRepositoryEvents(new SchoolBookRepositoryEvents(vertx));
@@ -51,7 +58,7 @@ public class SchoolBook extends BaseServer {
 		relationController.setShareService(shareService);
 		addController(relationController);
 		addController(new StudentController());
-		startPromise.tryComplete();
+		return Future.succeededFuture();
 	}
 
 }

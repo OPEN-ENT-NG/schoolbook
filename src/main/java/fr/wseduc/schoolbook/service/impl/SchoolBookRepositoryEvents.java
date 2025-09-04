@@ -2,11 +2,12 @@ package fr.wseduc.schoolbook.service.impl;
 
 
 import io.vertx.core.Vertx;
+import org.apache.commons.lang3.tuple.Pair;
 import org.entcore.common.service.impl.SqlRepositoryEvents;
 import org.entcore.common.sql.Sql;
 import org.entcore.common.sql.SqlResult;
 import org.entcore.common.sql.SqlStatementsBuilder;
-import org.entcore.common.user.RepositoryEvents;
+import org.entcore.common.user.ExportResourceResult;
 
 import fr.wseduc.schoolbook.SchoolBook;
 import fr.wseduc.webutils.Either;
@@ -20,6 +21,8 @@ import org.entcore.common.user.UserUtils;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.apache.commons.lang3.tuple.Pair.of;
+
 public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 
     public SchoolBookRepositoryEvents(Vertx vertx) {
@@ -31,15 +34,16 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
 
     @Override
     public void exportResources(JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId,
-                                JsonArray groups, String exportPath, String locale, String host, Handler<Boolean> handler) {
+                                JsonArray groups, String exportPath, String locale, String host, Handler<ExportResourceResult> handler) {
             UserUtils.getSessionByUserId(vertx.eventBus(), userId, session -> {
                 JsonArray childrenIds = new JsonArray(UserUtils.sessionToUserInfos(session).getChildrenIds());
-                exportResources(resourcesIds, exportDocuments, exportSharedResources, exportId,userId,childrenIds,groups,exportPath,locale,host,handler);
+                exportResources(resourcesIds, exportDocuments, exportSharedResources, exportId,userId,childrenIds,groups,exportPath,locale,host,
+                        result -> handler.handle(new ExportResourceResult(result.getKey(), result.getValue())));
             });
     }
 
     private void exportResources(JsonArray resourcesIds, boolean exportDocuments, boolean exportSharedResources, String exportId, String userId,
-                                JsonArray childrenIds, JsonArray groups, String exportPath, String locale, String host, Handler<Boolean> handler) {
+                                 JsonArray childrenIds, JsonArray groups, String exportPath, String locale, String host, Handler<Pair<Boolean, String>> handler) {
 
         final HashMap<String,JsonArray> queries = new HashMap<String, JsonArray>();
 
@@ -91,10 +95,10 @@ public class SchoolBookRepositoryEvents extends SqlRepositoryEvents{
             @Override
             public void handle(String path) {
                 if (path != null) {
-                    exportTables(queries, new JsonArray(), null, exportDocuments, path, exported, handler);
+                    exportTables(queries, new JsonArray(), null, exportDocuments, path, exported, e -> handler.handle(of(e, path)));
                 }
                 else {
-                    handler.handle(exported.get());
+                    handler.handle(of(false, null));
                 }
             }
         });
