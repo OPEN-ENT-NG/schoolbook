@@ -2,6 +2,11 @@
   "name": "fr.wseduc~schoolbook",
   "config": {
     "main": "fr.wseduc.schoolbook.SchoolBook",
+    "probes": [
+      "org.entcore.common.http.health.Neo4jProbe",
+      "org.entcore.common.http.health.MongoProbe",
+      "org.entcore.common.http.health.PostgresProbe"
+    ],
     "port": 8106,
     "csrf-token": {{ csrfToken | default('true') }},
     "app-name": "Schoolbook",
