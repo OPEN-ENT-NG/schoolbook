@@ -1,6 +1,6 @@
 {
   "name": "schoolbook",
-  "version": "2.1.5-dev.0",
+  "version": "2.1.5-dev.1",
   "description": "This application allows teachers to send words to relative.",
   "main": "gulpfile.js",
   "dependencies": {
